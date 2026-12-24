@@ -48,3 +48,8 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 ## GymFlow V5 — Hero HQ / Spider-inspired edition
 - Tái thiết kế toàn bộ dashboard, lịch, checklist, hồ sơ, cửa hàng và modal theo thẩm mỹ comic superhero: đỏ–xanh dương–đen, mạng nhện và halftone SVG nguyên bản, icon vector, panel viền comic.
 - Giữ nguyên logo L xoay 3D, hiệu ứng scroll-reveal, các dữ liệu người dùng và chức năng tạo lịch.
+
+## GymFlow V6 — Miles-inspired edition
+- Bảng màu đen/đỏ crimson/trắng đặc trưng, bỏ các mảng xanh dương.
+- Biểu tượng nhện đỏ 3D xoay liên tục bằng các lớp vector thật; bỏ vòng tròn và chữ L. Giữ tùy chọn giảm chuyển động.
+- Dashboard, lịch, popup tạo lịch, cửa hàng và hồ sơ cùng theme, không thay đổi dữ liệu hoặc chức năng.

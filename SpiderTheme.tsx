@@ -1,6 +1,6 @@
-import React,{useId} from 'react';
-import {Platform,StyleSheet,Text,View} from 'react-native';
-export const SPIDER={bg:'#080E19',side:'#0B1526',card:'#13233A',raised:'#172C46',line:'#39547A',white:'#FFF9F2',text:'#F8FAFF',muted:'#C0C9D8',dim:'#91A6BD',red:'#E91F38',redLight:'#FF6574',redDark:'#5E1424',blue:'#2264B1',blueLight:'#5CB0FF',ink:'#070B13'};
+import React,{useEffect,useId,useRef} from 'react';
+import {AccessibilityInfo,Animated,Easing,Platform,StyleSheet,Text,View} from 'react-native';
+export const SPIDER={bg:'#08080B',side:'#101014',card:'#17171B',raised:'#242429',line:'#493039',white:'#FFF9F8',text:'#F6F5F7',muted:'#C5C1C6',dim:'#A6A0A7',red:'#E91A38',redLight:'#FF637C',redDark:'#4E111D',accent:'#D31834',accentLight:'#FF7A8D',ink:'#08080A'};
 const h=React.createElement;
 // Original comic-inspired vector motifs; no external images or fonts required.
 export function SpiderMark({size=30,color=SPIDER.white}:{size?:number;color?:string}){
@@ -24,29 +24,54 @@ function web(cx:number,cy:number,radius:number,stroke:string,opacity:number,key:
 }
 export function ComicBackdrop({variant='panel'}:{variant?:'hero'|'panel'|'product'|'sidebar'}){
  const id=useId().replace(/[^a-zA-Z0-9_-]/g,''); const hero=variant==='hero',product=variant==='product';
- if(Platform.OS!=='web')return <View pointerEvents="none" style={StyleSheet.absoluteFill}><View style={{position:'absolute',backgroundColor:hero?'#98243A':'#213957',width:'60%',height:'170%',top:-120,right:0,transform:[{rotate:'-28deg'}],opacity:hero ? .68 : .28}}/><View style={{position:'absolute',backgroundColor:'#1652A0',width:'32%',height:'170%',top:-70,right:-25,transform:[{rotate:'-28deg'}],opacity:.65}}/>{[0,1,2,3].map(i=><View key={i} style={{position:'absolute',right:-40,top:i*45-20,width:240,height:1,backgroundColor:'#D9E3F0',opacity:.15,transform:[{rotate:(i*25-40)+'deg'}]}}/>)}</View>;
+ if(Platform.OS!=='web')return <View pointerEvents="none" style={StyleSheet.absoluteFill}><View style={{position:'absolute',backgroundColor:hero?'#6F1628':'#301119',width:'60%',height:'170%',top:-120,right:0,transform:[{rotate:'-28deg'}],opacity:hero ? .68 : .28}}/><View style={{position:'absolute',backgroundColor:'#1D1D22',width:'32%',height:'170%',top:-70,right:-25,transform:[{rotate:'-28deg'}],opacity:.65}}/>{[0,1,2,3].map(i=><View key={i} style={{position:'absolute',right:-40,top:i*45-20,width:240,height:1,backgroundColor:'#EF9CA9',opacity:.15,transform:[{rotate:(i*25-40)+'deg'}]}}/>)}</View>;
  const W=hero?1100:500,H=hero?390:280;
  return h('svg',{viewBox:`0 0 ${W} ${H}`,preserveAspectRatio:'xMidYMid slice','aria-hidden':true,style:{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none'}},
  h('defs',null,
-  h('pattern',{id:id+'dots',width:12,height:12,patternUnits:'userSpaceOnUse'},h('circle',{cx:3,cy:3,r:2,fill:'#070B15',opacity:.38})),
-  h('pattern',{id:id+'dots2',width:10,height:10,patternUnits:'userSpaceOnUse'},h('circle',{cx:3,cy:3,r:1.35,fill:'#E5E9FF',opacity:.18})),
-  h('linearGradient',{id:id+'fade',x1:'0%',x2:'100%',y1:'0%',y2:'0%'},h('stop',{offset:'0%',stopColor:'#08101F',stopOpacity:1}),h('stop',{offset:'46%',stopColor:'#08101F',stopOpacity:.95}),h('stop',{offset:'78%',stopColor:'#08101F',stopOpacity:.06}),h('stop',{offset:'100%',stopColor:'#08101F',stopOpacity:0})),
-  h('linearGradient',{id:id+'blue',x1:'0%',x2:'100%',y1:'0%',y2:'100%'},h('stop',{offset:'0%',stopColor:'#173A68'}),h('stop',{offset:'100%',stopColor:'#0E1B35'}))
+  h('pattern',{id:id+'dots',width:12,height:12,patternUnits:'userSpaceOnUse'},h('circle',{cx:3,cy:3,r:2,fill:'#08080B',opacity:.38})),
+  h('pattern',{id:id+'dots2',width:10,height:10,patternUnits:'userSpaceOnUse'},h('circle',{cx:3,cy:3,r:1.35,fill:'#F8E2E5',opacity:.18})),
+  h('linearGradient',{id:id+'fade',x1:'0%',x2:'100%',y1:'0%',y2:'0%'},h('stop',{offset:'0%',stopColor:'#0A0A0D',stopOpacity:1}),h('stop',{offset:'46%',stopColor:'#0A0A0D',stopOpacity:.95}),h('stop',{offset:'78%',stopColor:'#0A0A0D',stopOpacity:.06}),h('stop',{offset:'100%',stopColor:'#0A0A0D',stopOpacity:0})),
+  h('linearGradient',{id:id+'blue',x1:'0%',x2:'100%',y1:'0%',y2:'100%'},h('stop',{offset:'0%',stopColor:'#2B1018'}),h('stop',{offset:'100%',stopColor:'#141417'}))
  ),
  hero?h('g',null,
-  h('rect',{width:W,height:H,fill:'#102B4A'}),
-  h('path',{d:'M480 -30H1100V390H640Z',fill:'#D9233A',stroke:'#070B13',strokeWidth:8}),
-  h('path',{d:'M870 -30H1100V390H621Z',fill:'#1A52A1',stroke:'#070B13',strokeWidth:8}),
-  h('path',{d:'M668 -25H712L872 390H817Z',fill:'#F4E9D7',opacity:.96,stroke:'#101522',strokeWidth:5}),
+  h('rect',{width:W,height:H,fill:'#141417'}),
+  h('path',{d:'M480 -30H1100V390H640Z',fill:'#A9102B',stroke:'#060609',strokeWidth:8}),
+  h('path',{d:'M870 -30H1100V390H621Z',fill:'#17171D',stroke:'#060609',strokeWidth:8}),
+  h('path',{d:'M668 -25H686L846 390H824Z',fill:'#EF1C3D',opacity:.8,stroke:'#08080B',strokeWidth:5}),
   h('rect',{x:510,y:0,width:590,height:390,fill:`url(#${id}dots)`}),
-  web(956,136,430,'#08101A',.62,'hero-web'),
-  web(1070,370,260,'#D9E9FF',.31,'hero-web2'),
-  h('path',{d:'M530 390v-39h42v-47h27v47h36v-73h38v25h13v87zm171 0v-55h22v-17h20v-48h36v28h12v92zm108 0v-80h30v-46h35v-30h16v30h35v126zm137 0v-66h29v-17h24v-37h30v120zm106 0v-98h32v-28h30v126z',fill:'#071123',opacity:.9}),
+  web(956,136,430,'#E0465B',.47,'hero-web'),
+  web(1070,370,260,'#D6344B',.42,'hero-web2'),
+  h('path',{d:'M530 390v-39h42v-47h27v47h36v-73h38v25h13v87zm171 0v-55h22v-17h20v-48h36v28h12v92zm108 0v-80h30v-46h35v-30h16v30h35v126zm137 0v-66h29v-17h24v-37h30v120zm106 0v-98h32v-28h30v126z',fill:'#08080B',opacity:.9}),
   h('rect',{width:W,height:H,fill:`url(#${id}fade)`})
  ):h('g',null,
-  h('path',{d:'M260 0H500V280H350Z',fill:product?'#BE263C':variant==='sidebar'?'#2264B1':'#173A68',opacity:product ? .55 : .42}),
-  h('path',{d:'M430 0H500V280H360Z',fill:'#C92640',opacity:product ? .7 : .25}),
+  h('path',{d:'M260 0H500V280H350Z',fill:product?'#9F1730':variant==='sidebar'?'#46121D':'#2B1018',opacity:product ? .55 : .42}),
+  h('path',{d:'M430 0H500V280H360Z',fill:'#E21D3D',opacity:product ? .7 : .25}),
   h('rect',{width:W,height:H,fill:`url(#${id}dots2)`}),
-  web(500,0,product?230:210,'#A5C7E8',product ? .5 : .29,'corner'),
-  web(0,280,110,'#5F93CF',.18,'second')));
+  web(500,0,product?230:210,'#DE5A6E',product ? .5 : .29,'corner'),
+  web(0,280,110,'#8A2537',.18,'second')));
 }
+
+// Rotating, layered red spider emblem. Each vector layer is a real plane in 3D space.
+const SPIDER_LEGS='M43 31 25 16 17 3M40 40 20 34 4 17M39 50 16 58 3 74M43 61 29 79 22 98M57 31 75 16 83 3M60 40 80 34 96 17M61 50 84 58 97 74M57 61 71 79 78 98';
+const SPIDER_BODY='M50 14 44 23 39 32 43 43 37 53 40 68 50 91 60 68 63 53 57 43 61 32 56 23Z';
+function SpiderPlane({size,color,hero=false,id}:{size:number;color:string;hero?:boolean;id:string}){
+ const paint=hero?`url(#${id})`:color;
+ return h('svg',{viewBox:'0 0 100 100',width:size,height:size,fill:'none','aria-hidden':true,style:{display:'block',overflow:'visible'}},
+  hero&&h('defs',null,h('linearGradient',{id,x1:'0%',y1:'0%',x2:'100%',y2:'100%'},h('stop',{offset:'0%',stopColor:'#FFB0BD'}),h('stop',{offset:'22%',stopColor:'#FF294A'}),h('stop',{offset:'45%',stopColor:'#C20B2B'}),h('stop',{offset:'65%',stopColor:'#FF4863'}),h('stop',{offset:'100%',stopColor:'#A80925'}))),
+  h('path',{d:SPIDER_LEGS,stroke:paint,strokeWidth:5.6,strokeLinejoin:'miter',strokeLinecap:'square'}),
+  h('path',{d:SPIDER_BODY,fill:paint}),
+  hero&&h('path',{d:'M50 18 45 33 49 44 44 53 47 68 50 79',stroke:'#FFC0C9',opacity:.5,strokeWidth:1.3,fill:'none'}));
+}
+function WebSpinSpider({size}:{size:number}){
+ const id=useId().replace(/[^a-zA-Z0-9_-]/g,'');
+ const planes=Array.from({length:15},(_,i)=>{const z=i-7,face=i===0||i===14;return h('div',{key:i,style:{position:'absolute',inset:0,transform:`translateZ(${z*1.1}px)`,transformStyle:'preserve-3d'}},h(SpiderPlane,{size,color:i%3===0?'#6B0A1E':'#9D102C',hero:face,id:id+'plane'+i}))});
+ return h('div',{role:'img','aria-label':'Biểu tượng nhện đỏ xoay 3D',style:{width:size,height:size,perspective:720,position:'relative',display:'grid',placeItems:'center',filter:'drop-shadow(0 0 12px rgba(231,20,54,.48))'}},
+ h('style',null,'@keyframes gymflowSpinSpider{from{transform:rotateX(-9deg) rotateY(0deg) rotateZ(-5deg)}to{transform:rotateX(-9deg) rotateY(360deg) rotateZ(-5deg)}} @media(prefers-reduced-motion:reduce){.gymflow-spin-spider{animation:none!important;transform:rotateX(-8deg) rotateY(20deg) rotateZ(-5deg)!important}}'),
+ h('div',{className:'gymflow-spin-spider',style:{width:size,height:size,position:'relative',transformStyle:'preserve-3d',animation:'gymflowSpinSpider 6.4s linear infinite',willChange:'transform'}},...planes));
+}
+function NativeSpinSpider({size}:{size:number}){
+ const angle=useRef(new Animated.Value(0)).current;
+ useEffect(()=>{let live=true;let animation:Animated.CompositeAnimation|undefined;AccessibilityInfo.isReduceMotionEnabled().then(reduced=>{if(!live)return;if(reduced){angle.setValue(.07);return}animation=Animated.loop(Animated.timing(angle,{toValue:1,duration:6400,easing:Easing.linear,useNativeDriver:true}));animation.start()}).catch(()=>{});return()=>{live=false;animation?.stop()}},[angle]);
+ return <View accessible accessibilityLabel="Biểu tượng nhện đỏ xoay 3D" style={{width:size,height:size,alignItems:'center',justifyContent:'center'}}><Animated.View style={{width:size,height:size,alignItems:'center',justifyContent:'center',transform:[{perspective:720},{rotateX:'-9deg'},{rotateY:angle.interpolate({inputRange:[0,1],outputRange:['0deg','360deg']})},{rotateZ:'-5deg'}]}}>{[0,1,2,3].map(i=><View key={i} style={{position:'absolute',left:2*i,top:2*i}}><SpiderMark size={size-6} color={i===3?'#FF2449':'#8B1028'}/></View>)}</Animated.View></View>;
+}
+export function SpinSpider({size=200}:{size?:number}){return Platform.OS==='web'?<WebSpinSpider size={size}/>:<NativeSpinSpider size={size}/>}

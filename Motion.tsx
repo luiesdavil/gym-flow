@@ -26,32 +26,6 @@ export function Reveal(props:{children:ReactNode;delay?:number;width?:string|num
  return Platform.OS==='web'?<WebReveal {...props}/>:<NativeReveal {...props}/>;
 }
 
-const chrome='linear-gradient(132deg, #FFFFFF 0%, #B4BCCB 17%, #F2F4F8 29%, #747B8C 44%, #DDE3ED 60%, #FFFFFF 72%, #8B94A8 94%)';
-const edge='linear-gradient(180deg, #FF5369 0%, #952336 31%, #133C76 58%, #BBC1D0 100%)';
-// A single extruded L mesh: two polygonal faces plus six planar side faces.
-const points:[number,number][]=[[0,0],[36,0],[36,94],[105,94],[105,136],[0,136]];
-function WebChromeL({size}:{size:number}){
- const scale=size/180,w=105*scale,h=136*scale,depth=30*scale;
- const polygon='polygon(0 0, 34.2857% 0, 34.2857% 69.1176%, 100% 69.1176%, 100% 100%, 0 100%)';
- const base:React.CSSProperties={position:'absolute',width:w,height:h,left:0,top:0,clipPath:polygon,background:chrome,boxShadow:'inset 0 0 12px #fff'};
- const sideFaces=points.map((a,i)=>{const b=points[(i+1)%points.length],dx=(b[0]-a[0])*scale,dy=(b[1]-a[1])*scale,len=Math.hypot(dx,dy),angle=Math.atan2(dy,dx)*180/Math.PI;
- return React.createElement('div',{key:'edge-'+i,style:{position:'absolute',width:len,height:depth,left:(a[0]+b[0])*scale/2,top:(a[1]+b[1])*scale/2,transform:`translate(-50%, -50%) rotateZ(${angle}deg) rotateX(90deg)`,transformStyle:'preserve-3d',background:edge,boxShadow:'inset 0 1px 0 #FFDDE2,inset 0 -1px 0 #111'}})});
- return React.createElement('div',{role:'img','aria-label':'Chữ L chrome xoay 3D',style:{width:size,height:size,perspective:700,position:'relative',display:'grid',placeItems:'center'}},
- React.createElement('style',null,`@keyframes gymflowRotateL {from{transform:rotateX(-10deg) rotateY(0deg) rotateZ(-8deg)}to{transform:rotateX(-10deg) rotateY(360deg) rotateZ(-8deg)}} @media (prefers-reduced-motion: reduce){.gymflow-chrome-l{animation:none!important;transform:rotateX(-10deg) rotateY(25deg) rotateZ(-8deg)!important} [data-reveal]{transition:none!important}} `),
- React.createElement('div',{className:'gymflow-chrome-l',style:{position:'relative',width:w,height:h,transformStyle:'preserve-3d',animation:'gymflowRotateL 5.8s linear infinite',willChange:'transform'}},
- React.createElement('div',{style:{...base,transform:`translateZ(${depth/2}px)`,background:'linear-gradient(132deg,#FFF 0%,#B4BCCB 17%,#F8F8FA 29%,#777F92 44%,#CDD5E1 60%,#FFF 72%,#8B94A8 94%)'}}),
- React.createElement('div',{style:{...base,transform:`translateZ(${-depth/2}px)`,background:'linear-gradient(135deg,#9BA4B7,#fff 44%,#737A8A 55%,#D5D9E1)'}}),
- ...sideFaces));
-}
-function NativeChromeL({size}:{size:number}){
- const angle=useRef(new Animated.Value(0)).current;
- useEffect(()=>{let active=true;let loop:Animated.CompositeAnimation|undefined;AccessibilityInfo.isReduceMotionEnabled().then(reduced=>{if(!active)return;if(reduced){angle.setValue(.08);return}loop=Animated.loop(Animated.timing(angle,{toValue:1,duration:5800,easing:Easing.linear,useNativeDriver:true}));loop.start()}).catch(()=>{});return()=>{active=false;loop?.stop()}},[angle]);
- return <View accessible accessibilityLabel="Chữ L chrome xoay 3D" style={{width:size,height:size,alignItems:'center',justifyContent:'center'}}><Animated.View style={{width:size*.63,height:size*.79,transform:[{perspective:700},{rotateX:'-10deg'},{rotateY:angle.interpolate({inputRange:[0,1],outputRange:['0deg','360deg']})},{rotateZ:'-8deg'}]}}>
- {Array.from({length:6},(_,i)=><View key={i} style={[local.lShape,{width:size*.63,height:size*.79,left:i*2.2,top:i*1.7}]}><View style={[local.vertical,{width:'34%',backgroundColor:i===5?'#E3E8F1':'#9B3444'}]}/><View style={[local.horizontal,{height:'31%',backgroundColor:i===5?'#C6CBD7':'#9B3444'}]}/></View>)}
- </Animated.View></View>;
-}
-export function ChromeL({size=180}:{size?:number}){return Platform.OS==='web'?<WebChromeL size={size}/>:<NativeChromeL size={size}/>}
-const local=StyleSheet.create({lShape:{position:'absolute'},vertical:{position:'absolute',height:'100%',top:0,left:0,borderWidth:1,borderColor:'#E6E9F0'},horizontal:{position:'absolute',width:'100%',bottom:0,left:0,borderWidth:1,borderColor:'#CCD1DB'}});
 export function CartIcon({size=24}:{size?:number}){
  if(Platform.OS==='web')return React.createElement('svg',{viewBox:'0 0 24 24',width:size,height:size,fill:'none',stroke:'currentColor',style:{color:'#F8F8FB',display:'block'},strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},
   React.createElement('path',{d:'M2.5 4h3l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L22 7H6.2'}),React.createElement('circle',{cx:9.7,cy:20,r:1.65}),React.createElement('circle',{cx:18.3,cy:20,r:1.65}));

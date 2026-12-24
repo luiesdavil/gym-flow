@@ -23,7 +23,9 @@
     "web": "expo start --web",
     "build": "expo export -p web",
     "typecheck": "tsc --noEmit",
-    "build:sites": "expo export -p web && node scripts/build-sites-worker.mjs"
+    "build:sites": "expo export -p web && node scripts/build-sites-worker.mjs",
+    "dev": "node scripts/preview-sites.mjs",
+    "test:planner": "node scripts/test-planner.mjs"
   },
   "private": true
 }

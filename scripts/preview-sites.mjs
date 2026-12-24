@@ -1,0 +1,5 @@
+import http from 'node:http';
+import worker from '../dist/server/index.js';
+const port=Number(process.env.PORT||3000);
+const server=http.createServer(async(req,res)=>{try{const request=new Request('http://localhost:'+port+(req.url||'/'),{method:req.method||'GET'});const response=await worker.fetch(request);res.writeHead(response.status,Object.fromEntries(response.headers.entries()));res.end(Buffer.from(await response.arrayBuffer()));}catch{res.writeHead(500);res.end('Preview error');}});
+server.listen(port,'0.0.0.0',()=>console.log('GymFlow local preview listening on '+port));

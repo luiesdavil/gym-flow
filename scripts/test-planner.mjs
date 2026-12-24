@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {DEFAULT_ROUTINE,applyRoutine,cloneRoutine,routineStats} from '../planner.ts';
+const week=new Date(2026,11,28,12),existing={'2026-12-28':[{id:'keep',title:'Existing',done:true}]};
+const next=applyRoutine(existing,DEFAULT_ROUTINE,week);
+assert.equal(next.added,12);assert.equal(next.firstDay,'2026-12-28');
+assert.equal(next.plans['2026-12-28'][0].done,true);
+assert.ok(next.plans['2027-01-01']);assert.equal(applyRoutine(next.plans,DEFAULT_ROUTINE,week).added,0);
+assert.deepEqual(existing,{'2026-12-28':[{id:'keep',title:'Existing',done:true}]});
+const custom={id:'custom',name:'Custom',days:{6:[{id:'a',name:'Row',sets:'2',reps:'15'},{id:'b',name:'Row',sets:'2',reps:'15'}]}};
+const result=applyRoutine(next.plans,custom,week);assert.equal(result.added,1);
+assert.equal(result.plans['2027-01-03'][0].title,'Row · 2 set × 15');
+assert.equal(routineStats(cloneRoutine(DEFAULT_ROUTINE)).exercises,12);
+console.log('PASS routine templates, custom plans, rollover, duplicate prevention and preservation.');

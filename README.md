@@ -32,3 +32,10 @@ Import GitHub repository vào Vercel, chọn project root, và sử dụng cấu
 - Đăng nhập / đăng xuất bằng ChatGPT trên host Sites; API /api/profile chỉ sử dụng danh tính xác thực từ máy chủ Sites. Không thu thập mật khẩu.
 - Tên hiển thị, mục tiêu, kinh nghiệm và số ngày tập được lưu theo tài khoản trên từng thiết bị; checklist và giỏ hàng vẫn là dữ liệu cục bộ. Chưa có đồng bộ đám mây.
 - Vercel hoặc Expo native vẫn chạy UI cục bộ; xác thực Sites không hoạt động trên môi trường host khác. Build worker Sites bằng `npm run build:sites`.
+
+## GymFlow V3 — Cyber Athletics
+- Phong cách Y2K đỏ/đen/chrome, dashboard mới.
+- Trình tạo lịch tập dạng popup có hiệu ứng vào/ra: chọn mẫu mặc định 3 buổi, Push/Pull/Legs hoặc Upper/Lower; chỉnh từng ngày, tên bài, set/reps, tuần áp dụng.
+- Lưu lịch tùy chỉnh làm mẫu và áp dụng nhiều lần. Không ghi đè checklist cũ; tránh tạo trùng bài.
+
+Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript stripping). Preview web build: `npm run build:sites && npm run dev`.

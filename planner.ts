@@ -38,3 +38,11 @@ export function formatWeekRange(start:Date):string{
  const short=(d:Date)=>`${d.getDate()}/${d.getMonth()+1}`;
  return start.getFullYear()===end.getFullYear()?`${short(start)} – ${short(end)}, ${start.getFullYear()}`:`${short(start)}/${start.getFullYear()} – ${short(end)}/${end.getFullYear()}`;
 }
+/** Read-only dashboard summary for today and today's calendar week, independent of planner selection. */
+export function summarizeDashboard(plans:WorkoutPlans,now:Date){
+ const start=dateAt(now,-((now.getDay()+6)%7));
+ const days=Array.from({length:7},(_,i)=>plans[dateKey(dateAt(start,i))]??[]);
+ const weekly=days.flat(),completed=weekly.filter(t=>t.done).length;
+ const today=plans[dateKey(now)]??[];
+ return {today,todayDone:today.filter(t=>t.done).length,weeklyTotal:weekly.length,weeklyDone:completed,rate:weekly.length?Math.round(completed/weekly.length*100):0,daysActive:days.filter(tasks=>tasks.some(t=>t.done)).length};
+}

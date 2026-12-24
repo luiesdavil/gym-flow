@@ -63,3 +63,9 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 - Slogan NEVER GIVE UP.; glassmorphism thực trên web bằng backdrop-filter, gradient kính, viền sáng và ánh đỏ ambient; Expo native có nền bán trong suốt.
 - Áp dụng lên dashboard, sidebar, lịch, checklist, cửa hàng, hồ sơ, giỏ hàng và popup.
 - Sửa hiển thị tuần bắc qua năm mới, không thay đổi dữ liệu lịch.
+
+## GymFlow V9 — Quick Overview
+- Tổng quan chỉ hiển thị tiến độ của tuần hiện tại, tóm tắt tối đa 3 bài tập hôm nay và sản phẩm gợi ý.
+- Tạo lịch từ Tổng quan chuyển sang tab Lịch tập rồi mở bộ tạo lịch; xem tất cả sản phẩm chuyển sang tab Sản phẩm.
+- Lịch tập và Tổng quan đọc cùng dữ liệu trên thiết bị; tạo hoặc đánh dấu hoàn thành trong tab Lịch tập cập nhật Tổng quan. Không phụ thuộc vào tuần đang chọn ở trình lập lịch.
+- Bỏ các nhãn phiên bản, slogan phụ và dòng chữ trang trí không cần thiết; giữ logo 3D, NEVER GIVE UP. và glassmorphism.

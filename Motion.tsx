@@ -27,7 +27,7 @@ export function Reveal(props:{children:ReactNode;delay?:number;width?:string|num
 }
 
 const chrome='linear-gradient(132deg, #FFFFFF 0%, #B4BCCB 17%, #F2F4F8 29%, #747B8C 44%, #DDE3ED 60%, #FFFFFF 72%, #8B94A8 94%)';
-const edge='linear-gradient(180deg, #FF5369 0%, #952336 31%, #11131D 58%, #BBC1D0 100%)';
+const edge='linear-gradient(180deg, #FF5369 0%, #952336 31%, #133C76 58%, #BBC1D0 100%)';
 // A single extruded L mesh: two polygonal faces plus six planar side faces.
 const points:[number,number][]=[[0,0],[36,0],[36,94],[105,94],[105,136],[0,136]];
 function WebChromeL({size}:{size:number}){

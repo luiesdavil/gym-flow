@@ -44,3 +44,7 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 - Biểu tượng L chrome xoay 3D bằng mesh CSS (Expo native dùng Animated với phép xoay phối cảnh).
 - Giỏ hàng icon vector, badge số lượng khi có sản phẩm.
 - Các khối giao diện xuất hiện lần lượt theo vị trí lướt; tôn trọng tùy chọn giảm chuyển động.
+
+## GymFlow V5 — Hero HQ / Spider-inspired edition
+- Tái thiết kế toàn bộ dashboard, lịch, checklist, hồ sơ, cửa hàng và modal theo thẩm mỹ comic superhero: đỏ–xanh dương–đen, mạng nhện và halftone SVG nguyên bản, icon vector, panel viền comic.
+- Giữ nguyên logo L xoay 3D, hiệu ứng scroll-reveal, các dữ liệu người dùng và chức năng tạo lịch.

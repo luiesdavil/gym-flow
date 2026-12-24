@@ -11,3 +11,7 @@ const result=applyRoutine(next.plans,custom,week);assert.equal(result.added,1);
 assert.equal(result.plans['2027-01-03'][0].title,'Row · 2 set × 15');
 assert.equal(routineStats(cloneRoutine(DEFAULT_ROUTINE)).exercises,12);
 console.log('PASS routine templates, custom plans, rollover, duplicate prevention and preservation.');
+const {formatWeekRange}=await import('../planner.ts');
+assert.equal(formatWeekRange(new Date(2026,11,28,12)),'28/12/2026 – 3/1/2027');
+assert.equal(formatWeekRange(new Date(2026,11,21,12)),'21/12 – 27/12, 2026');
+console.log('PASS explicit cross-year week label.');

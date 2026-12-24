@@ -24,7 +24,7 @@ export function ComicBackdrop({variant='panel'}:{variant?:'hero'|'panel'|'produc
   h('radialGradient',{id:id+'glow',cx:hero?'80%':'86%',cy:'48%',r:'60%'},h('stop',{offset:0,stopColor:hero?'#631429':'#32121C',stopOpacity:hero ? .95 : .72}),h('stop',{offset:.5,stopColor:'#1D1017',stopOpacity:.9}),h('stop',{offset:1,stopColor:'#101217',stopOpacity:0})),
   h('linearGradient',{id:id+'fade',x1:'0%',x2:'100%',y1:'0%',y2:'0%'},h('stop',{offset:'0%',stopColor:'#0C0D11',stopOpacity:.99}),h('stop',{offset:'43%',stopColor:'#0C0D11',stopOpacity:.93}),h('stop',{offset:'78%',stopColor:'#0C0D11',stopOpacity:.04}),h('stop',{offset:'100%',stopColor:'#0C0D11',stopOpacity:0}))
  ),
- h('rect',{width:W,height:H,fill:'#101217'}),h('rect',{width:W,height:H,fill:`url(#${id}glow)`}),h('rect',{width:W,height:H,fill:`url(#${id}grid)`}),
+ h('rect',{width:W,height:H,fill:'#101217',opacity:hero ? .78 : .37}),h('rect',{width:W,height:H,fill:`url(#${id}glow)`}),h('rect',{width:W,height:H,fill:`url(#${id}grid)`}),
  h('g',{fill:'none',stroke:'#E52348',strokeWidth:1.3,opacity:product ? .5 : .35},
  h('path',{d:`M${ox-45},0V${oy}H${ox-5}L${ox+25},${oy+30}H${ex-60}L${ex-28},${oy+62}H${W}`}),
  h('path',{d:`M${ex+22},0V${oy+20}L${ex-10},${oy+52}V${ey-35}L${ex-42},${ey-3}H${ox+35}L${ox+4},${ey-34}H${ox-45}V${H}`}),
@@ -38,9 +38,27 @@ export function ComicBackdrop({variant='panel'}:{variant?:'hero'|'panel'|'produc
  h('g',{fill:'#F24363',opacity:.8},h('circle',{cx:ox-45,cy:oy,r:2.5}),h('circle',{cx:ex-10,cy:oy+52,r:2.5}),h('circle',{cx:ox+108,cy:ey-67,r:2}),h('circle',{cx:ex-25,cy:oy+100,r:2})),
  hero?h('rect',{width:W,height:H,fill:`url(#${id}fade)`}):h('rect',{width:W,height:H,fill:'#0B0C10',opacity:.19}));
 }
+export function glass(kind:'panel'|'hero'|'sidebar'|'control'|'modal'='panel'):any{
+ return Platform.OS==='web'?{dataSet:{gfGlass:kind}}:{};
+}
+export function GlassAtmosphere(){
+ if(Platform.OS==='web')return h('div',{'aria-hidden':true,style:{pointerEvents:'none',position:'absolute',inset:0,backgroundColor:'#090A10',backgroundImage:'radial-gradient(ellipse at 84% 8%,rgba(188,35,68,.26),transparent 47%),radial-gradient(ellipse at 22% 72%,rgba(105,24,61,.27),transparent 49%),radial-gradient(ellipse at 98% 91%,rgba(218,35,64,.17),transparent 40%),linear-gradient(125deg,#07080C 0%,#11121A 55%,#0A0B10 100%)'}},h('div',{style:{position:'absolute',inset:0,opacity:.18,backgroundImage:'linear-gradient(rgba(201,206,222,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(201,206,222,.14) 1px,transparent 1px)',backgroundSize:'58px 58px',maskImage:'linear-gradient(to bottom,#000,transparent 93%)'}}));
+ return <View pointerEvents="none" style={[StyleSheet.absoluteFill,{backgroundColor:'#0B0C12'}]}><View style={{position:'absolute',width:420,height:420,borderRadius:210,backgroundColor:'#321422',opacity:.55,top:-145,right:-210}}/><View style={{position:'absolute',width:380,height:380,borderRadius:190,backgroundColor:'#26131F',opacity:.55,bottom:-100,left:-180}}/></View>;
+}
 export function TechStyles(){
  if(Platform.OS!=='web')return null;
- return h('style',null,'[role=button],button{transition:filter 160ms ease, opacity 160ms ease;} @media (hover:hover){[role=button]:not([aria-disabled=true]):hover,button:not(:disabled):hover{filter:brightness(1.13)}} [role=button]:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #ff5975!important;outline-offset:3px} @media(prefers-reduced-motion:reduce){[role=button],button{transition:none!important}}');
+ return h('style',null,`
+ [data-gf-glass]{-webkit-backdrop-filter:blur(22px) saturate(130%);backdrop-filter:blur(22px) saturate(130%);background-image:linear-gradient(132deg,rgba(255,255,255,.074) 0%,rgba(255,255,255,.025) 39%,rgba(13,15,22,.05) 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.085),0 12px 30px rgba(0,0,0,.19);}
+ [data-gf-glass=hero]{background-image:linear-gradient(126deg,rgba(255,255,255,.095),rgba(255,255,255,.01));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 16px 42px rgba(0,0,0,.25);}
+ [data-gf-glass=sidebar]{-webkit-backdrop-filter:blur(25px) saturate(125%);backdrop-filter:blur(25px) saturate(125%);background-image:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.005));box-shadow:inset -1px 0 0 rgba(255,255,255,.04);}
+ [data-gf-glass=control]{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);background-image:linear-gradient(140deg,rgba(255,255,255,.075),transparent);}
+ [data-gf-glass=modal]{-webkit-backdrop-filter:blur(28px) saturate(135%);backdrop-filter:blur(28px) saturate(135%);background-image:linear-gradient(135deg,rgba(255,255,255,.055),rgba(12,12,17,.2));box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 25px 75px rgba(0,0,0,.65);}
+ [role=button],button{transition:filter 160ms ease,opacity 160ms ease;}
+ @media(hover:hover){[role=button]:not([aria-disabled=true]):hover,button:not(:disabled):hover{filter:brightness(1.13)}}
+ [role=button]:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #ff5975!important;outline-offset:3px}
+ @supports not (backdrop-filter:blur(1px)){[data-gf-glass=panel],[data-gf-glass=modal],[data-gf-glass=sidebar]{background-color:rgba(22,24,32,.97)!important;}}
+ @media(prefers-reduced-motion:reduce){[role=button],button{transition:none!important}}
+ `);
 }
 function NativeLogo({size,color,gradientId}:{size:number;color:string;gradientId?:string}){
  return <Svg width={size*aspect} height={size} viewBox={LOGO_VIEWBOX}>

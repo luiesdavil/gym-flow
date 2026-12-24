@@ -33,3 +33,8 @@ export function applyRoutine(previous:WorkoutPlans,routine:Routine,start:Date):{
  }
  return {plans:next,added,firstDay};
 }
+export function formatWeekRange(start:Date):string{
+ const end=dateAt(start,6);
+ const short=(d:Date)=>`${d.getDate()}/${d.getMonth()+1}`;
+ return start.getFullYear()===end.getFullYear()?`${short(start)} – ${short(end)}, ${start.getFullYear()}`:`${short(start)}/${start.getFullYear()} – ${short(end)}/${end.getFullYear()}`;
+}

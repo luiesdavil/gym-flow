@@ -58,3 +58,8 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 - Logo nhện 3D tái tạo bằng đường vector truy theo hình PNG tham chiếu do chủ dự án cung cấp: giữ đúng đường viền, các chân cong và khoảng rỗng bên trong, sắc nét ở mọi tỷ lệ. Hai mặt vector chính xác và thành bên đùn khối tạo độ dày 3D trên web; Expo native sử dụng react-native-svg.
 - Thiết kế high-tech đen graphite / đỏ crimson: lưới HUD và đường mạch, panel tối giản, thống kê dạng giao diện điều khiển, icon và typography đồng nhất.
 - Dữ liệu, chức năng lịch, profile, cửa hàng và hiệu ứng scroll-reveal giữ nguyên.
+
+## GymFlow V8 — Never Give Up / Glass OS
+- Slogan NEVER GIVE UP.; glassmorphism thực trên web bằng backdrop-filter, gradient kính, viền sáng và ánh đỏ ambient; Expo native có nền bán trong suốt.
+- Áp dụng lên dashboard, sidebar, lịch, checklist, cửa hàng, hồ sơ, giỏ hàng và popup.
+- Sửa hiển thị tuần bắc qua năm mới, không thay đổi dữ liệu lịch.

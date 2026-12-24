@@ -53,3 +53,8 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 - Bảng màu đen/đỏ crimson/trắng đặc trưng, bỏ các mảng xanh dương.
 - Biểu tượng nhện đỏ 3D xoay liên tục bằng các lớp vector thật; bỏ vòng tròn và chữ L. Giữ tùy chọn giảm chuyển động.
 - Dashboard, lịch, popup tạo lịch, cửa hàng và hồ sơ cùng theme, không thay đổi dữ liệu hoặc chức năng.
+
+## GymFlow V7 — Performance OS
+- Logo nhện 3D tái tạo bằng đường vector truy theo hình PNG tham chiếu do chủ dự án cung cấp: giữ đúng đường viền, các chân cong và khoảng rỗng bên trong, sắc nét ở mọi tỷ lệ. Hai mặt vector chính xác và thành bên đùn khối tạo độ dày 3D trên web; Expo native sử dụng react-native-svg.
+- Thiết kế high-tech đen graphite / đỏ crimson: lưới HUD và đường mạch, panel tối giản, thống kê dạng giao diện điều khiển, icon và typography đồng nhất.
+- Dữ liệu, chức năng lịch, profile, cửa hàng và hiệu ứng scroll-reveal giữ nguyên.

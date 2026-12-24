@@ -39,3 +39,8 @@ Import GitHub repository vào Vercel, chọn project root, và sử dụng cấu
 - Lưu lịch tùy chỉnh làm mẫu và áp dụng nhiều lần. Không ghi đè checklist cũ; tránh tạo trùng bài.
 
 Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript stripping). Preview web build: `npm run build:sites && npm run dev`.
+
+## GymFlow V4
+- Biểu tượng L chrome xoay 3D bằng mesh CSS (Expo native dùng Animated với phép xoay phối cảnh).
+- Giỏ hàng icon vector, badge số lượng khi có sản phẩm.
+- Các khối giao diện xuất hiện lần lượt theo vị trí lướt; tôn trọng tùy chọn giảm chuyển động.

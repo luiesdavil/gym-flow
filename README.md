@@ -26,3 +26,9 @@ Import GitHub repository vào Vercel, chọn project root, và sử dụng cấu
 - [ ] Thống kê theo tuần và tháng
 - [ ] Backend sản phẩm, tồn kho và đơn hàng thật
 - [ ] Thanh toán, quản lý đơn, kiểm thử bảo mật
+
+## GymFlow V2
+- Giao diện dashboard, lịch, cửa hàng và hồ sơ được thiết kế lại (responsive).
+- Đăng nhập / đăng xuất bằng ChatGPT trên host Sites; API /api/profile chỉ sử dụng danh tính xác thực từ máy chủ Sites. Không thu thập mật khẩu.
+- Tên hiển thị, mục tiêu, kinh nghiệm và số ngày tập được lưu theo tài khoản trên từng thiết bị; checklist và giỏ hàng vẫn là dữ liệu cục bộ. Chưa có đồng bộ đám mây.
+- Vercel hoặc Expo native vẫn chạy UI cục bộ; xác thực Sites không hoạt động trên môi trường host khác. Build worker Sites bằng `npm run build:sites`.

@@ -96,3 +96,8 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 ### V14 – Compact auth & màn hình khởi động
 - Logo nhện cố định trong vùng trái, nền thành phố tăng overlay đen; chiều cao màn hình quyết định mật độ form. Màn hình desktop ngắn vẫn hiển thị đủ form mặc định, điện thoại/màn hình rất nhỏ vẫn có thể cuộn khi cần và không hiện scrollbar.
 - Splash đen với logo nhện và tên GymFlow: HTML first paint trên web, React StartupSplash khi tải phiên/dữ liệu, config plugin expo-splash-screen cho bản native. Bản native cần rebuild để thấy splash hệ điều hành mới; Expo Go không mô phỏng đầy đủ splash OS.
+
+### V15 – Màn hình thương hiệu & menu tài khoản
+- Nút X đóng form đăng nhập/đăng ký (không chuyển vào chế độ khách); màn hình thương hiệu hiện logo nhện 3D, tên GymFlow và icon tài khoản ở góc phải.
+- Icon tài khoản mở lại form sạch. Khi xác thực đang xử lý, nút đóng tạm vô hiệu hóa; đóng form xóa dữ liệu nhập, không thay đổi trạng thái đăng nhập.
+- Overlay đen nhẹ hơn, giữ nền thành phố và card kính tối, dùng chung cho Expo Web/iOS/Android.

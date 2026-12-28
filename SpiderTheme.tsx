@@ -48,8 +48,9 @@ export function GlassAtmosphere(){
 export function TechStyles(){
  if(Platform.OS!=='web')return null;
  return h('style',null,`
- html{color-scheme:dark;} [data-gf-auth-scrim=wide]{background:linear-gradient(90deg,rgba(0,0,0,.56) 0%,rgba(0,0,0,.64) 48%,rgba(0,0,0,.81) 100%)!important;}
- [data-gf-auth-scrim=mobile]{background:linear-gradient(180deg,rgba(0,0,0,.65),rgba(0,0,0,.88) 46%,rgba(0,0,0,.95))!important;}
+ html{color-scheme:dark;} [data-gf-auth-scrim=wide]{background:linear-gradient(90deg,rgba(0,0,0,.40) 0%,rgba(0,0,0,.48) 48%,rgba(0,0,0,.67) 100%)!important;}
+ [data-gf-auth-scrim=mobile]{background:linear-gradient(180deg,rgba(0,0,0,.40),rgba(0,0,0,.58) 46%,rgba(0,0,0,.72))!important;}
+ [data-gf-auth-scrim=landing]{background:rgba(0,0,0,.46)!important;}
  [data-gf-auth-card]{background-color:rgba(16,17,22,.92)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 22px 80px rgba(0,0,0,.48),0 0 34px rgba(197,24,54,.12)!important;}
  [data-gf-auth-primary]{background-image:linear-gradient(110deg,#D42142 0%,#A91333 100%)!important;box-shadow:0 10px 24px rgba(209,26,63,.25);}
  [data-gf-auth-input]:focus-within{border-color:#FF6D87!important;box-shadow:0 0 0 3px rgba(239,35,71,.13);}[data-gf-auth-input] input:focus-visible{outline:none!important;}

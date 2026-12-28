@@ -5,8 +5,8 @@ import {SPIDER as C,glass} from './SpiderTheme';
 import {firebaseEnabled,register,login,resetPassword,type FirebaseUser} from './firebase-auth';
 import {authErrorMessage,validateAuth,type AuthMode,type AuthFields} from './auth-validation';
 
-type Props={onSignedIn:(user:FirebaseUser,registered:boolean)=>void;onGuest?:()=>void;compact?:boolean;dense?:boolean};
-type Glyph='user'|'email'|'lock'|'eye'|'eye-off'|'arrow'|'shield';
+type Props={onSignedIn:(user:FirebaseUser,registered:boolean)=>void;onGuest?:()=>void;onClose?:()=>void;compact?:boolean;dense?:boolean};
+type Glyph='user'|'email'|'lock'|'eye'|'eye-off'|'arrow'|'shield'|'close';
 function Icon({type,size=20,color=C.muted}:{type:Glyph;size?:number;color?:string}){
  const paths:Record<Glyph,string>={
   user:'M20 21v-2a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8',
@@ -15,6 +15,7 @@ function Icon({type,size=20,color=C.muted}:{type:Glyph;size?:number;color?:strin
   eye:'M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',
   'eye-off':'M3 3l18 18 M10.5 5.1C17.2 4.2 22 12 22 12a18 18 0 0 1-3 3.8 M6 6.7A19 19 0 0 0 2 12s3.8 7 10 7c1.5 0 2.9-.4 4.1-1',
   arrow:'M4 12h15 M13 6l6 6-6 6',
+  close:'M6 6l12 12 M18 6L6 18',
   shield:'M12 3l8 3v6c0 5-4.7 8.1-8 9-3.3-.9-8-4-8-9V6z M9 12l2 2 4-4'
  };
  return <Svg accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" {...(Platform.OS==='web'?{'aria-hidden':true}:{})} width={size} height={size} viewBox="0 0 24 24"><Path d={paths[type]} stroke={color} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" fill="none"/></Svg>
@@ -31,7 +32,7 @@ function useReducedMotion(){
  },[]);
  return reduced;
 }
-export default function AuthForm({onSignedIn,onGuest,compact=false,dense=false}:Props){
+export default function AuthForm({onSignedIn,onGuest,onClose,compact=false,dense=false}:Props){
  const [mode,setMode]=useState<AuthMode>('login'),[fields,setFields]=useState<AuthFields>({name:'',email:'',password:'',confirm:''}),[visible,setVisible]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [tabsWidth,setTabsWidth]=useState(0);
  const reduced=useReducedMotion(),content=useRef(new Animated.Value(1)).current,indicator=useRef(new Animated.Value(0)).current,direction=useRef(1),running=useRef(false);
@@ -60,9 +61,12 @@ export default function AuthForm({onSignedIn,onGuest,compact=false,dense=false}:
  const webData=(key:string)=>Platform.OS==='web'?{dataSet:{[key]:'true'}}:{};
  return <View {...glass('panel')} {...(Platform.OS==='web'?{dataSet:{gfGlass:'panel',gfAuthCard:'true'}}:{})} style={[a.card,compact&&a.compact,dense&&a.cardDense]}>
   <View style={a.topLine}/>
-  {mode!=='reset'&&<View style={a.tabs} onLayout={e=>setTabsWidth(e.nativeEvent.layout.width)}>
+  {(mode!=='reset'||onClose)&&<View style={a.header}>
+  {mode!=='reset'?<View style={a.tabs} onLayout={e=>setTabsWidth(e.nativeEvent.layout.width)}>
   {tabsWidth>0&&<Animated.View pointerEvents="none" style={[a.indicator,{width:(tabsWidth-10)/2,transform:[{translateX:indicator.interpolate({inputRange:[0,1],outputRange:[0,(tabsWidth-10)/2]})}]}]}/>}
   {(['login','register'] as const).map(v=><Pressable key={v} accessibilityRole="button" accessibilityState={{selected:mode===v,disabled:busy}} disabled={busy} onPress={()=>change(v)} style={({pressed})=>[a.tab,dense&&!compact&&a.tabDense,pressed&&{opacity:.78}]}><Text style={[a.tabLabel,mode===v&&{color:C.white}]}>{v==='login'?'Đăng nhập':'Đăng ký'}</Text></Pressable>)}
+  </View>:<Text style={a.resetHeader}>Tài khoản</Text>}
+  {!!onClose&&<Pressable accessibilityRole="button" accessibilityLabel="Đóng đăng nhập / đăng ký" accessibilityState={{disabled:busy}} disabled={busy} onPress={()=>{if(!running.current)onClose()}} style={({pressed})=>[a.close,busy&&{opacity:.45},pressed&&{opacity:.7}]}><Icon type="close" color={C.white} size={21}/></Pressable>}
   </View>}
   <Animated.View style={[a.body,dense&&a.bodyDense,{opacity:content.interpolate({inputRange:[0,1],outputRange:[.2,1]}),transform:[{translateX:content.interpolate({inputRange:[0,1],outputRange:[reduced?0:direction.current*14,0]})}]}]}>
    <View style={{gap:dense?3:6}}><Text style={[a.title,compact&&{fontSize:30},dense&&a.titleDense]}>{mode==='register'?'Tạo tài khoản':mode==='reset'?'Quên mật khẩu?':'Chào mừng trở lại'}</Text><Text style={[a.sub,dense&&a.subDense]}>{mode==='register'?'Bắt đầu hành trình luyện tập của bạn.':mode==='reset'?'Nhập email để nhận liên kết đặt lại.':'Đăng nhập để tiếp tục hành trình của bạn.'}</Text></View>
@@ -89,7 +93,8 @@ const a=StyleSheet.create({
  
  topLine:{height:2,width:'26%',alignSelf:'center',backgroundColor:'#EF2347',borderRadius:2,position:'absolute',top:0},
  title:{color:C.white,fontWeight:'900',fontSize:35,lineHeight:40,letterSpacing:-1.2},sub:{color:C.muted,fontSize:15,lineHeight:22},
- tabs:{flexDirection:'row',backgroundColor:'#0B0D12',padding:4,borderRadius:13,borderWidth:1,borderColor:'#353943',position:'relative',overflow:'hidden'},
+ header:{flexDirection:'row',alignItems:'center',gap:9},close:{width:46,height:46,alignItems:'center',justifyContent:'center',borderRadius:13,backgroundColor:'#181922',borderWidth:1,borderColor:'#45404B'},resetHeader:{flex:1,color:C.muted,fontSize:14,fontWeight:'800'},
+ tabs:{flex:1,flexDirection:'row',backgroundColor:'#0B0D12',padding:4,borderRadius:13,borderWidth:1,borderColor:'#353943',position:'relative',overflow:'hidden'},
  indicator:{position:'absolute',left:4,top:4,bottom:4,borderRadius:10,backgroundColor:'#581A2B',borderWidth:1,borderColor:'#AE3653'},
  tab:{flex:1,minHeight:46,borderRadius:10,justifyContent:'center',alignItems:'center',paddingHorizontal:6},tabLabel:{fontSize:15,color:C.muted,fontWeight:'800'},
  body:{gap:15},field:{gap:7},label:{fontSize:14,color:C.text,fontWeight:'800'},

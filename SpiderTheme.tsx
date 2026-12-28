@@ -48,16 +48,16 @@ export function GlassAtmosphere(){
 export function TechStyles(){
  if(Platform.OS!=='web')return null;
  return h('style',null,`
- [data-gf-glass]{-webkit-backdrop-filter:blur(22px) saturate(130%);backdrop-filter:blur(22px) saturate(130%);background-image:linear-gradient(132deg,rgba(255,255,255,.074) 0%,rgba(255,255,255,.025) 39%,rgba(13,15,22,.05) 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.085),0 12px 30px rgba(0,0,0,.19);}
+ html{color-scheme:dark;} [data-gf-glass]{-webkit-backdrop-filter:blur(14px) saturate(125%);backdrop-filter:blur(14px) saturate(125%);background-image:linear-gradient(132deg,rgba(255,255,255,.074) 0%,rgba(255,255,255,.025) 39%,rgba(13,15,22,.05) 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.085),0 12px 30px rgba(0,0,0,.19);}
  [data-gf-glass=hero]{background-image:linear-gradient(126deg,rgba(255,255,255,.095),rgba(255,255,255,.01));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 16px 42px rgba(0,0,0,.25);}
- [data-gf-glass=sidebar]{-webkit-backdrop-filter:blur(25px) saturate(125%);backdrop-filter:blur(25px) saturate(125%);background-image:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.005));box-shadow:inset -1px 0 0 rgba(255,255,255,.04);}
+ [data-gf-glass=sidebar]{-webkit-backdrop-filter:blur(18px) saturate(120%);backdrop-filter:blur(18px) saturate(120%);background-image:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.005));box-shadow:inset -1px 0 0 rgba(255,255,255,.04);}
  [data-gf-glass=control]{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);background-image:linear-gradient(140deg,rgba(255,255,255,.075),transparent);}
  [data-gf-glass=modal]{-webkit-backdrop-filter:blur(28px) saturate(135%);backdrop-filter:blur(28px) saturate(135%);background-image:linear-gradient(135deg,rgba(255,255,255,.055),rgba(12,12,17,.2));box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 25px 75px rgba(0,0,0,.65);}
  [role=button],button{transition:filter 160ms ease,opacity 160ms ease;}
  @media(hover:hover){[role=button]:not([aria-disabled=true]):hover,button:not(:disabled):hover{filter:brightness(1.13)}}
- [role=button]:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #ff5975!important;outline-offset:3px}
+ [role=button]:focus-visible,[role=checkbox]:focus-visible,[role=tab]:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #ff5975!important;outline-offset:3px}
  @supports not (backdrop-filter:blur(1px)){[data-gf-glass=panel],[data-gf-glass=modal],[data-gf-glass=sidebar]{background-color:rgba(22,24,32,.97)!important;}}
- @media(prefers-reduced-motion:reduce){[role=button],button{transition:none!important}}
+ @media(prefers-reduced-motion:reduce){[role=button],button{transition:none!important}[data-reveal]{opacity:1!important;transform:none!important;transition:none!important}}
  `);
 }
 function NativeLogo({size,color,gradientId}:{size:number;color:string;gradientId?:string}){

@@ -15,6 +15,10 @@ export const TEMPLATES:Routine[]=[DEFAULT_ROUTINE,
  0:[item('Bench Press'),item('Incline Dumbbell Press'),item('Lateral Raise'),item('Triceps Pushdown')],
  2:[item('Lat Pulldown'),item('Seated Cable Row'),item('Face Pull'),item('Dumbbell Curl')],
  4:[item('Squat'),item('Romanian Deadlift'),item('Leg Curl'),item('Calf Raise')]}},
+ {id:'home-3',name:'Tập tại nhà / 3 buổi',days:{
+ 0:[item('Bodyweight Squat','3','10'),item('Incline Push-up','3','8'),item('Plank','3','20 giây')],
+ 2:[item('Glute Bridge','3','12'),item('Bird Dog','3','8 mỗi bên'),item('Dead Bug','3','8 mỗi bên')],
+ 4:[item('Reverse Lunge','3','8 mỗi bên'),item('Wall Push-up','3','10'),item('Side Plank','2','20 giây mỗi bên')]}},
  {id:'upper-lower',name:'Upper / Lower / 4 buổi',days:{
  0:[item('Bench Press'),item('Lat Pulldown'),item('Overhead Press')],1:[item('Goblet Squat'),item('Leg Curl'),item('Calf Raise')],3:[item('Dumbbell Press'),item('Cable Row'),item('Lateral Raise')],4:[item('Leg Press'),item('Romanian Deadlift'),item('Plank','3','30 giây')]}}
 ];
@@ -45,4 +49,16 @@ export function summarizeDashboard(plans:WorkoutPlans,now:Date){
  const weekly=days.flat(),completed=weekly.filter(t=>t.done).length;
  const today=plans[dateKey(now)]??[];
  return {today,todayDone:today.filter(t=>t.done).length,weeklyTotal:weekly.length,weeklyDone:completed,rate:weekly.length?Math.round(completed/weekly.length*100):0,daysActive:days.filter(tasks=>tasks.some(t=>t.done)).length};
+}
+/** A bounded repeat of a weekly routine; existing rows and completion flags stay intact. */
+export function applyRoutineWeeks(previous:WorkoutPlans,routine:Routine,start:Date,weeks:1|4){
+ let plans=previous,added=0,firstDay:string|null=null;
+ for(let i=0;i<weeks;i++){const result=applyRoutine(plans,routine,dateAt(start,i*7));plans=result.plans;added+=result.added;firstDay??=result.firstDay;}
+ const requested=Object.values(routine.days).reduce((n,exercises)=>n+exercises.filter(e=>e.name.trim()).length,0)*weeks;
+ return {plans,added,skipped:requested-added,firstDay};
+}
+export function restoreTask(plans:WorkoutPlans,day:string,task:WorkoutTask,index:number):WorkoutPlans{
+ const list=plans[day]??[];if(list.some(t=>t.id===task.id))return plans;
+ const updated=[...list];updated.splice(Math.min(Math.max(index,0),updated.length),0,task);
+ return {...plans,[day]:updated};
 }

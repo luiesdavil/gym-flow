@@ -10,17 +10,17 @@ function WebReveal({children,delay=0,width}:{children:ReactNode;delay?:number;wi
   const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){setShown(true);observer.disconnect()}},{threshold:0.08,rootMargin:'0px 0px -10px 0px'});
   observer.observe(element);return()=>observer.disconnect();
  },[]);
- return React.createElement('div',{ref:node,onFocusCapture:()=>setShown(true),'data-reveal':shown?'visible':'waiting',style:{width:width??'100%',minWidth:0,boxSizing:'border-box',opacity:shown?1:0,transform:shown?'translateY(0) scale(1)':'translateY(24px) scale(.985)',transition:reduced?'none':'opacity 520ms cubic-bezier(.22,.61,.36,1), transform 600ms cubic-bezier(.22,.61,.36,1)',transitionDelay:shown?`${delay}ms`:'0ms',willChange:shown?'auto':'opacity, transform'}},children);
+ return React.createElement('div',{ref:node,onFocusCapture:()=>setShown(true),'data-reveal':shown?'visible':'waiting',style:{width:width??'100%',minWidth:0,boxSizing:'border-box',opacity:shown?1:0,transform:shown?'translateY(0) scale(1)':'translateY(12px) scale(.99)',transition:reduced?'none':'opacity 260ms cubic-bezier(.22,.61,.36,1), transform 320ms cubic-bezier(.22,.61,.36,1)',transitionDelay:shown?`${delay}ms`:'0ms',willChange:shown?'auto':'opacity, transform'}},children);
 }
 // Native Expo uses measurement on scroll and only animates a section once.
 export const RevealScrollContext=createContext(0);
 function NativeReveal({children,delay=0,width}:{children:ReactNode;delay?:number;width?:string|number}){
  const tick=useContext(RevealScrollContext),{height}=useWindowDimensions(),target=useRef<React.ComponentRef<typeof View>>(null);
  const value=useRef(new Animated.Value(0)).current;const appeared=useRef(false);
- const show=()=>{if(appeared.current)return;appeared.current=true;AccessibilityInfo.isReduceMotionEnabled().then(reduced=>{if(reduced){value.setValue(1);return}Animated.timing(value,{toValue:1,duration:500,delay,easing:Easing.out(Easing.cubic),useNativeDriver:true}).start()}).catch(()=>value.setValue(1))};
+ const show=()=>{if(appeared.current)return;appeared.current=true;AccessibilityInfo.isReduceMotionEnabled().then(reduced=>{if(reduced){value.setValue(1);return}Animated.timing(value,{toValue:1,duration:280,delay,easing:Easing.out(Easing.cubic),useNativeDriver:true}).start()}).catch(()=>value.setValue(1))};
  const measure=()=>{if(appeared.current)return;target.current?.measureInWindow((_x,y,_w,h)=>{if(h>0&&y<height-8&&y+h>0)show()})};
  useEffect(()=>{measure()},[tick,height]);
- return <View ref={target} collapsable={false} onLayout={measure} style={{width:(width??'100%') as any,minWidth:0}}><Animated.View style={{opacity:value,transform:[{translateY:value.interpolate({inputRange:[0,1],outputRange:[24,0]})}]}}>{children}</Animated.View></View>;
+ return <View ref={target} collapsable={false} onLayout={measure} style={{width:(width??'100%') as any,minWidth:0}}><Animated.View style={{opacity:value,transform:[{translateY:value.interpolate({inputRange:[0,1],outputRange:[12,0]})}]}}>{children}</Animated.View></View>;
 }
 export function Reveal(props:{children:ReactNode;delay?:number;width?:string|number}){
  return Platform.OS==='web'?<WebReveal {...props}/>:<NativeReveal {...props}/>;

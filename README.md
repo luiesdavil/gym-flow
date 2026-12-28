@@ -69,3 +69,9 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 - Tạo lịch từ Tổng quan chuyển sang tab Lịch tập rồi mở bộ tạo lịch; xem tất cả sản phẩm chuyển sang tab Sản phẩm.
 - Lịch tập và Tổng quan đọc cùng dữ liệu trên thiết bị; tạo hoặc đánh dấu hoàn thành trong tab Lịch tập cập nhật Tổng quan. Không phụ thuộc vào tuần đang chọn ở trình lập lịch.
 - Bỏ các nhãn phiên bản, slogan phụ và dòng chữ trang trí không cần thiết; giữ logo 3D, NEVER GIVE UP. và glassmorphism.
+
+### V10 – thiết kế & luyện tập
+- Giao diện Miles Morales với bảng kính tinh gọn, kiểu chữ và nhịp khoảng cách thống nhất; biểu tượng tab dùng logo nhện hiện có, hình sản phẩm là minh họa vector.
+- Lịch tập áp dụng 1 hoặc 4 tuần, xem trước số bài mới/trùng, thêm mẫu không dụng cụ; giữ các bài và dấu hoàn thành cũ.
+- Đồng hồ nghỉ giữa set, bản nháp bài tập theo ngày, hoàn tác xóa, tìm kiếm danh mục sản phẩm.
+- Cập nhật ngày khi qua nửa đêm/quay lại ứng dụng; không ghi đè bản lưu nếu quá trình đọc thất bại. Dữ liệu vẫn lưu riêng trên thiết bị, sản phẩm/giỏ hàng vẫn minh họa.

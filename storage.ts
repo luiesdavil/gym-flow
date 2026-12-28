@@ -14,9 +14,10 @@ export function decodeSnapshot(raw:string|null,defaults:Profile):Snapshot{
  return {plans,cart,profile:{...defaults,...profile},routines};
 }
 /** Read failures and malformed data reject; the caller must never save a fallback over them. */
-export async function loadSnapshot(store:Storage,key:string,defaults:Profile){
+export async function loadSnapshot(store:Storage,key:string,defaults:Profile,allowLegacy=true){
  const current=await store.getItem(key);
  if(current!==null)return decodeSnapshot(current,defaults);
+ if(!allowLegacy)return decodeSnapshot(null,defaults);
  const legacy=await store.getItem('gymflow.v1');
  const parsed=decodeSnapshot(legacy,defaults);
  if(legacy!==null){await store.setItem(key,legacy);await store.removeItem('gymflow.v1');}

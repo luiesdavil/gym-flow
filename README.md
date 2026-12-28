@@ -79,3 +79,11 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 ### V11 – điều hướng & giỏ hàng
 - Navbar kính mờ cố định phía trên nội dung khi cuộn, chuyển tab không cần sidebar; màn hình nhỏ dùng thanh điều hướng dưới kết hợp logo và icon giỏ ở trên.
 - Giỏ hàng chỉ mở từ icon trên navbar, hiển thị dạng panel trượt ngang hoặc bottom sheet trên màn hình nhỏ. Không còn khối giỏ hàng dưới danh mục; số lượng, tổng tiền và dữ liệu giỏ cũ được giữ nguyên.
+
+### V12 – Firebase Authentication
+- Firebase JS SDK dành cho Expo web/Android/iOS. Đăng ký bằng email/mật khẩu, đăng nhập, đăng xuất, xác minh email và đặt lại mật khẩu.
+- Auth UID tách bản lưu trên thiết bị theo tài khoản; dữ liệu ChatGPT/thiết bị cũ vẫn giữ nguyên, không tự động nhập sang tài khoản mới. Lịch tập/giỏ hàng chưa đồng bộ qua Firestore.
+- Project `gymflow-d6737` (Spark), Web App `GymFlow Web & Expo`, Email/Password đã bật, mật khẩu tối thiểu 8 ký tự. Client config công khai nằm trong `firebase-public.ts`. Có thể ghi đè bằng đủ bốn giá trị trong `.env.local` (copy từ `.env.example`). Không dùng service-account key, admin token hay mật khẩu trong repo.
+- Chạy `npm run test:planner` (bảo toàn dữ liệu và kiểm tra form). Test SDK bằng dự án giả lập cục bộ: `npx -y firebase-tools@latest emulators:exec --only auth --project demo-gymflow "node scripts/test-auth-emulator.mjs"`.
+- Chỉ cho mục đích preview local, `EXPO_PUBLIC_FIREBASE_AUTH_EMULATOR_URL=http://127.0.0.1:9099` bật cấu hình giả lập. Không dùng biến này khi build để deploy thật.
+- Trang đã host riêng tư vẫn có lớp đăng nhập ChatGPT của nền tảng; Firebase quản lý tài khoản GymFlow bên trong ứng dụng.

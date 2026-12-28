@@ -50,3 +50,13 @@ await assert.rejects(loadSnapshot({...store,getItem:async()=>'{invalid'},'test',
 const empty=await loadSnapshot({...store,getItem:async()=>null},'new',defaults);assert.deepEqual(empty.plans,{});assert.deepEqual(empty.profile,defaults);
 assert.throws(()=>decodeSnapshot('{"plans":{"a":null}}',defaults)); 
 console.log('PASS failed/malformed read preserves saved data; valid and empty snapshots load.');
+const {validateAuth,authErrorMessage}=await import('../auth-validation.ts');
+assert.equal(validateAuth('register',{name:'Gym Test',email:'test@example.invalid',password:'Strong-123',confirm:'Strong-123'}),null);
+assert.ok(validateAuth('register',{name:'Gym Test',email:'test@example.invalid',password:'short',confirm:'short'}));
+assert.ok(validateAuth('register',{name:'Gym Test',email:'test@example.invalid',password:'Strong-123',confirm:'different'}));
+assert.ok(validateAuth('login',{name:'',email:'invalid',password:'LongEnough',confirm:''}));
+assert.equal(authErrorMessage({code:'auth/user-not-found'}),authErrorMessage({code:'auth/wrong-password'}));
+const oldStorage={getItem:async key=>key==='gymflow.v1'?raw:null,setItem:async()=>{writes++},removeItem:async()=>{deletes++}};
+assert.deepEqual((await loadSnapshot(oldStorage,'gymflow.firebase.demo.id',defaults,false)).plans,{});
+assert.equal(writes,0);assert.equal(deletes,0);
+console.log('PASS auth form validation, generic credential errors and no legacy crossover to Firebase account.');

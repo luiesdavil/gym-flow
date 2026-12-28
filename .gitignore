@@ -39,3 +39,9 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Local Firebase client configuration (public client values only; never put admin credentials here).
+.env
+.env.local
+.env.*.local
+firebase-debug.log

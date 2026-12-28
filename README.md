@@ -75,3 +75,7 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 - Lịch tập áp dụng 1 hoặc 4 tuần, xem trước số bài mới/trùng, thêm mẫu không dụng cụ; giữ các bài và dấu hoàn thành cũ.
 - Đồng hồ nghỉ giữa set, bản nháp bài tập theo ngày, hoàn tác xóa, tìm kiếm danh mục sản phẩm.
 - Cập nhật ngày khi qua nửa đêm/quay lại ứng dụng; không ghi đè bản lưu nếu quá trình đọc thất bại. Dữ liệu vẫn lưu riêng trên thiết bị, sản phẩm/giỏ hàng vẫn minh họa.
+
+### V11 – điều hướng & giỏ hàng
+- Navbar kính mờ cố định phía trên nội dung khi cuộn, chuyển tab không cần sidebar; màn hình nhỏ dùng thanh điều hướng dưới kết hợp logo và icon giỏ ở trên.
+- Giỏ hàng chỉ mở từ icon trên navbar, hiển thị dạng panel trượt ngang hoặc bottom sheet trên màn hình nhỏ. Không còn khối giỏ hàng dưới danh mục; số lượng, tổng tiền và dữ liệu giỏ cũ được giữ nguyên.

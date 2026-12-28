@@ -92,3 +92,7 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 - Nền thành phố đêm nguyên bản tạo bằng ImageGen, palette crimson/black/white; ảnh JPEG riêng cho desktop và mobile để giảm kích thước tải.
 - Dùng lại logo nhện 3D, layout hai cột trên desktop và header gọn + form cuộn được trên mobile; keyboard-aware Expo, hỗ trợ autofill và nút ẩn/hiện mật khẩu.
 - Chuyển Đăng nhập/Đăng ký bằng chỉ báo trượt và fade/translate của React Native Animated, tôn trọng reduced motion; Firebase Authentication, validation và bản lưu cũ giữ nguyên.
+
+### V14 – Compact auth & màn hình khởi động
+- Logo nhện cố định trong vùng trái, nền thành phố tăng overlay đen; chiều cao màn hình quyết định mật độ form. Màn hình desktop ngắn vẫn hiển thị đủ form mặc định, điện thoại/màn hình rất nhỏ vẫn có thể cuộn khi cần và không hiện scrollbar.
+- Splash đen với logo nhện và tên GymFlow: HTML first paint trên web, React StartupSplash khi tải phiên/dữ liệu, config plugin expo-splash-screen cho bản native. Bản native cần rebuild để thấy splash hệ điều hành mới; Expo Go không mô phỏng đầy đủ splash OS.

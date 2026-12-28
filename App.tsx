@@ -8,6 +8,7 @@ import {Navigation,MobileNavigation,type Screen} from './Navigation';
 import CartPanel from './CartPanel';
 import AuthForm from './AuthForm';
 import AuthScreen from './AuthScreen';
+import StartupSplash from './StartupSplash';
 import {firebaseEnabled,firebaseProject,subscribeAuth,logout as firebaseLogout,verifyEmail,reloadFirebaseUser,type FirebaseUser} from './firebase-auth';
 import {authErrorMessage} from './auth-validation';
 import {loadSnapshot, type Profile} from './storage';
@@ -53,6 +54,8 @@ export default function App(){
  const [firebaseUser,setFirebaseUser]=useState<User|null>(null);const [firebaseReady,setFirebaseReady]=useState(!firebaseEnabled);const [firebaseError,setFirebaseError]=useState(false);const [authRetry,setAuthRetry]=useState(0);const [guest,setGuest]=useState(false);const [authNotice,setAuthNotice]=useState('');const [authBusy,setAuthBusy]=useState(false);const [registeredName,setRegisteredName]=useState<{id:string;name:string}|null>(null);
  const user=firebaseEnabled?firebaseUser:hostUser;
  const authReady=hostReady&&firebaseReady;
+ const [startupElapsed,setStartupElapsed]=useState(false);
+ useEffect(()=>{const timer=setTimeout(()=>setStartupElapsed(true),700);return()=>clearTimeout(timer)},[]);
  const showAuth=firebaseEnabled&&!firebaseUser&&!guest;
  const [profile,setProfile]=useState<Profile>(emptyProfile);const [draft,setDraft]=useState<Profile>(emptyProfile);const [saved,setSaved]=useState(false);
  const scrollRef=useRef<React.ComponentRef<typeof ScrollView>>(null);const [scrollTick,setScrollTick]=useState(0);
@@ -103,10 +106,11 @@ export default function App(){
  {tasks.length===0?<View {...glass("control")} style={s.empty}><View style={s.emptyIcon}><SpiderMark size={34} color={C.white}/></View><Text style={s.emptyTitle}>Bắt đầu buổi tập của bạn</Text><Text style={s.muted}>Thêm bài tập, set × reps hoặc mục tiêu nhỏ để theo dõi từng bước.</Text></View>:tasks.map(t=><View key={t.id} style={s.task}><Pressable style={s.taskTap} accessibilityRole="checkbox" accessibilityState={{checked:t.done}} onPress={()=>toggle(t.id)}><View style={[s.check,t.done&&s.checkOn]}><Text style={s.checkMark}>{t.done?'✓':''}</Text></View><Text style={[s.taskName,t.done&&{textDecorationLine:'line-through',color:C.muted}]}>{t.title}</Text></Pressable><Pressable onPress={()=>remove(t.id)} accessibilityRole="button" accessibilityLabel={'Xóa '+t.title} style={s.delete}><Text style={{color:C.muted,fontSize:22}}>×</Text></Pressable></View>)}
  {undo&&<View style={s.undoRow}><Text accessibilityLiveRegion="polite" style={[s.muted,{flex:1}]}>Đã xóa bài tập ngày {fmt(date(undo.day))}.</Text><Button secondary label="Hoàn tác" action={restore}/></View>}<Text style={s.fieldLabel}>Thêm bài tập</Text><View style={s.row}><TextInput accessibilityLabel="Bài tập mới" style={s.input} placeholder="Ví dụ: Bench Press 3 × 10" placeholderTextColor={C.dim} value={entry} onChangeText={setEntry} onSubmitEditing={add} maxLength={120}/><Button label="+ Bài" action={add} disabled={!entry.trim()}/></View></View>;
  const stat=(label:string,value:string,description:string,accent=false)=>{const [a,b]=value.split('/').map(Number);const percent=value.endsWith('%')?Number.parseFloat(value):b?Math.min(100,100*a/b):0;return <View {...glass("panel")} style={[s.stat,accent&&{borderColor:'#653040'}]}><View style={s.rowBetween}><Text style={s.statLabel}>{label}</Text><View style={[s.statSignal,accent&&{backgroundColor:C.red}]}/></View><Text style={s.statNumber}>{value}</Text>{description?<Text style={s.meta}>{description}</Text>:null}<View style={s.statTrack}><View style={[s.statTrackLine,{width:(Math.max(0,percent)+'%') as any}]}/></View></View>};
+ if(!startupElapsed)return <StartupSplash/>;
  if(firebaseEnabled&&firebaseError)return <SafeAreaView style={s.root}><TechStyles/><GlassAtmosphere/><View style={[s.root,s.center,{backgroundColor:'transparent'}]}><Text style={s.h2}>Không kết nối được Firebase</Text><Text style={[s.muted,{textAlign:'center'}]}>Kiểm tra kết nối và thử lại. Dữ liệu cũ chưa bị xóa.</Text><Button label="Thử lại" action={()=>setAuthRetry(v=>v+1)}/></View></SafeAreaView>;
  if(authReady&&showAuth)return <AuthScreen onSignedIn={signedIn} onGuest={()=>setGuest(true)}/>;
  if(loadError)return <View style={[s.root,s.center]}><Text style={s.h2}>Chưa đọc được dữ liệu</Text><Text style={[s.muted,{textAlign:'center',maxWidth:360}]}>Lịch tập vẫn được giữ nguyên. Thử tải lại, không xóa dữ liệu.</Text><Button label="Thử lại" action={()=>setRetryLoad(v=>v+1)}/></View>;
- if(loadedKey!==accountKey||!accountKey||!authReady)return <View style={[s.root,{justifyContent:'center',alignItems:'center'}]}><ActivityIndicator color={C.red}/><Text style={[s.muted,{marginTop:14}]}>Đang mở GymFlow…</Text></View>;
+ if(loadedKey!==accountKey||!accountKey||!authReady)return <StartupSplash/>;
  return <SafeAreaView style={s.root}><TechStyles/><GlassAtmosphere/><StatusBar barStyle="light-content"/><View style={s.shell}>
  <Navigation wide={wide} screen={screen} onNavigate={go} name={name} count={count} cartOpen={cartOpen} onCart={()=>setCartOpen(true)}/>
  <View style={s.content}><RevealScrollContext.Provider value={scrollTick}><ScrollView ref={scrollRef} scrollEventThrottle={100} onScroll={Platform.OS==='web'?undefined:e=>setScrollTick(e.nativeEvent.contentOffset.y)} contentContainerStyle={[s.page,!wide&&{paddingHorizontal:16,paddingTop:16}]}><View style={s.header}><Text style={[s.h1,!wide&&{fontSize:29}]}>{heading}</Text></View>

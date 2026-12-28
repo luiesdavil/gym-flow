@@ -87,3 +87,8 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 - Chạy `npm run test:planner` (bảo toàn dữ liệu và kiểm tra form). Test SDK bằng dự án giả lập cục bộ: `npx -y firebase-tools@latest emulators:exec --only auth --project demo-gymflow "node scripts/test-auth-emulator.mjs"`.
 - Chỉ cho mục đích preview local, `EXPO_PUBLIC_FIREBASE_AUTH_EMULATOR_URL=http://127.0.0.1:9099` bật cấu hình giả lập. Không dùng biến này khi build để deploy thật.
 - Trang đã host riêng tư vẫn có lớp đăng nhập ChatGPT của nền tảng; Firebase quản lý tài khoản GymFlow bên trong ứng dụng.
+
+### V13 – Cinematic authentication experience
+- Nền thành phố đêm nguyên bản tạo bằng ImageGen, palette crimson/black/white; ảnh JPEG riêng cho desktop và mobile để giảm kích thước tải.
+- Dùng lại logo nhện 3D, layout hai cột trên desktop và header gọn + form cuộn được trên mobile; keyboard-aware Expo, hỗ trợ autofill và nút ẩn/hiện mật khẩu.
+- Chuyển Đăng nhập/Đăng ký bằng chỉ báo trượt và fade/translate của React Native Animated, tôn trọng reduced motion; Firebase Authentication, validation và bản lưu cũ giữ nguyên.

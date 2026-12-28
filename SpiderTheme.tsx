@@ -48,7 +48,12 @@ export function GlassAtmosphere(){
 export function TechStyles(){
  if(Platform.OS!=='web')return null;
  return h('style',null,`
- html{color-scheme:dark;} [data-gf-glass]{-webkit-backdrop-filter:blur(14px) saturate(125%);backdrop-filter:blur(14px) saturate(125%);background-image:linear-gradient(132deg,rgba(255,255,255,.074) 0%,rgba(255,255,255,.025) 39%,rgba(13,15,22,.05) 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.085),0 12px 30px rgba(0,0,0,.19);}
+ html{color-scheme:dark;} [data-gf-auth-scrim=wide]{background:linear-gradient(90deg,rgba(5,5,9,.15) 0%,rgba(5,5,9,.42) 48%,rgba(5,5,9,.72) 100%)!important;}
+ [data-gf-auth-scrim=mobile]{background:linear-gradient(180deg,rgba(5,5,9,.48),rgba(5,5,9,.85) 46%,rgba(5,5,9,.94))!important;}
+ [data-gf-auth-card]{background-color:rgba(16,17,22,.92)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 22px 80px rgba(0,0,0,.48),0 0 34px rgba(197,24,54,.12)!important;}
+ [data-gf-auth-primary]{background-image:linear-gradient(110deg,#D42142 0%,#A91333 100%)!important;box-shadow:0 10px 24px rgba(209,26,63,.25);}
+ [data-gf-auth-input]:focus-within{border-color:#FF6D87!important;box-shadow:0 0 0 3px rgba(239,35,71,.13);}[data-gf-auth-input] input:focus-visible{outline:none!important;}
+  [data-gf-glass]{-webkit-backdrop-filter:blur(14px) saturate(125%);backdrop-filter:blur(14px) saturate(125%);background-image:linear-gradient(132deg,rgba(255,255,255,.074) 0%,rgba(255,255,255,.025) 39%,rgba(13,15,22,.05) 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.085),0 12px 30px rgba(0,0,0,.19);}
  [data-gf-glass=hero]{background-image:linear-gradient(126deg,rgba(255,255,255,.095),rgba(255,255,255,.01));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 16px 42px rgba(0,0,0,.25);}
  [data-gf-glass=sidebar]{-webkit-backdrop-filter:blur(18px) saturate(120%);backdrop-filter:blur(18px) saturate(120%);background-image:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.005));box-shadow:inset -1px 0 0 rgba(255,255,255,.04);}
  [data-gf-glass=control]{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);background-image:linear-gradient(140deg,rgba(255,255,255,.075),transparent);}

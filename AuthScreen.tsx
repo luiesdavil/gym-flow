@@ -1,6 +1,6 @@
-import React,{useState} from 'react';
-import {Image,Keyboard,KeyboardAvoidingView,Platform,Pressable,SafeAreaView,ScrollView,StatusBar,StyleSheet,Text,View,useWindowDimensions} from 'react-native';
-import AuthForm from './AuthForm';
+import React,{useEffect,useRef,useState} from 'react';
+import {Animated,Easing,Image,Keyboard,KeyboardAvoidingView,Platform,Pressable,SafeAreaView,ScrollView,StatusBar,StyleSheet,Text,View,useWindowDimensions} from 'react-native';
+import AuthForm,{useReducedMotion} from './AuthForm';
 import {SPIDER as C,SpiderMark,SpinSpider,TechStyles,NavGlyph,glass} from './SpiderTheme';
 import type {FirebaseUser} from './firebase-auth';
 
@@ -8,22 +8,51 @@ type Props={onSignedIn:(user:FirebaseUser,registered:boolean)=>void;onGuest:()=>
 
 /** Cinematic composition shared by web and Expo; the mobile form is never behind the artwork. */
 export default function AuthScreen({onSignedIn,onGuest}:Props){
- const [formOpen,setFormOpen]=useState(true);
+ // Keep only the active scene mounted once the crossfade finishes.
+ // AuthForm is unmounted on close, so credentials are never retained.
+ type Phase='open'|'closing'|'closed'|'opening';
+ const [phase,setPhase]=useState<Phase>('open');
+ const phaseRef=useRef<Phase>('open'),mix=useRef(new Animated.Value(1)).current;
+ const reduced=useReducedMotion();
+ const formActive=phase==='open',landingActive=phase==='closed';
+ const changeScene=(open:boolean)=>{
+  if(phaseRef.current!==(open?'closed':'open'))return;
+  if(!open)Keyboard.dismiss();
+  const next:Phase=reduced?(open?'open':'closed'):(open?'opening':'closing');
+  if(reduced)mix.setValue(open?1:0);
+  phaseRef.current=next;setPhase(next);
+ };
+ useEffect(()=>{
+  if(phase!=='opening'&&phase!=='closing')return;
+  const target=phase==='opening'?1:0;
+  const finish=()=>{const next:Phase=target?'open':'closed';phaseRef.current=next;setPhase(next)};
+  if(reduced){mix.setValue(target);finish();return}
+  const motion=Animated.timing(mix,{toValue:target,duration:320,easing:Easing.bezier(.22,.61,.36,1),useNativeDriver:Platform.OS!=='web',isInteraction:false});
+  motion.start(({finished})=>{if(finished)finish()});
+  return()=>motion.stop();
+ },[phase,reduced,mix]);
+ const landingOpacity=mix.interpolate({inputRange:[0,1],outputRange:[1,0]});
+ const landingScale=mix.interpolate({inputRange:[0,1],outputRange:[1,.97]});
+ const formOffset=mix.interpolate({inputRange:[0,1],outputRange:[24,0]});
  const {width,height}=useWindowDimensions(),wide=width>=940,compact=width<480,dense=wide?height<850:height<870;
  const landingLogoSize=Math.max(100,Math.min(320,width*.65,height*.40));
  const storyHeight=Math.max(310,Math.min(height-(dense?32:80),620));
  const logoSize=Math.max(116,Math.min(236,height*(dense?.29:.27)));
  return <SafeAreaView style={s.root}><TechStyles/><StatusBar barStyle="light-content"/>
  <Image accessible={false} importantForAccessibility="no" source={wide?require('./assets/auth-city-desktop.jpg'):require('./assets/auth-city-mobile.jpg')} resizeMode="cover" style={s.city}/>
- <View pointerEvents="none" style={s.scrim} {...(Platform.OS==='web'?{dataSet:{gfAuthScrim:formOpen?(wide?'wide':'mobile'):'landing'}}:{})}/>
- {!formOpen?<View style={s.landing}>
-  <View style={s.landingCenter}>
+ <Animated.View pointerEvents="none" style={[s.scrim,{opacity:landingOpacity}]} {...(Platform.OS==='web'?{dataSet:{gfAuthScrim:'landing'}}:{})}/>
+ <Animated.View pointerEvents="none" style={[s.scrim,{opacity:mix}]} {...(Platform.OS==='web'?{dataSet:{gfAuthScrim:wide?'wide':'mobile'}}:{})}/>
+ <View style={s.scene}>
+ {phase!=='open'&&<Animated.View pointerEvents={landingActive?'auto':'none'} accessibilityElementsHidden={!landingActive} importantForAccessibility={landingActive?'auto':'no-hide-descendants'} aria-hidden={!landingActive} style={[s.sceneLayer,s.landing,{opacity:landingOpacity}]}>
+  <Animated.View style={[s.landingCenter,{transform:[{scale:landingScale}]}]}>
    <View style={s.landingEmblem}><SpinSpider size={landingLogoSize}/></View>
    <Text style={[s.landingName,{fontSize:Math.min(58,Math.max(34,width*.095))}]}>GYM<Text style={{color:C.red}}>FLOW</Text></Text>
    <Text style={s.landingMotto}>NEVER GIVE UP.</Text>
-  </View>
-  <Pressable accessibilityRole="button" accessibilityLabel="Mở đăng nhập / đăng ký" accessibilityHint="Hiển thị menu tài khoản" onPress={()=>setFormOpen(true)} {...glass('control')} style={({pressed})=>[s.accountButton,wide&&{top:24,right:32},pressed&&{opacity:.75}]}><NavGlyph type="profile" color={C.white} size={24}/></Pressable>
- </View>:<KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
+  </Animated.View>
+  <Pressable accessibilityRole="button" accessibilityLabel="Mở đăng nhập / đăng ký" accessibilityHint="Hiển thị menu tài khoản" disabled={!landingActive} onPress={()=>changeScene(true)} {...glass('control')} style={({pressed})=>[s.accountButton,wide&&{top:24,right:32},pressed&&{opacity:.75}]}><NavGlyph type="profile" color={C.white} size={24}/></Pressable>
+ </Animated.View>}
+ {phase!=='closed'&&<Animated.View pointerEvents={formActive?'auto':'none'} accessibilityElementsHidden={!formActive} importantForAccessibility={formActive?'auto':'no-hide-descendants'} aria-hidden={!formActive} style={[s.sceneLayer,{opacity:mix}]}>
+ <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
  <ScrollView style={{flex:1}} contentInsetAdjustmentBehavior="automatic" showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS==='ios'?'interactive':'on-drag'} contentContainerStyle={[s.scroll,wide&&{paddingHorizontal:44,paddingVertical:dense?12:24},compact&&{paddingHorizontal:14,paddingVertical:dense?10:14}]}>
  <View style={[s.content,wide&&s.desktopContent,!wide&&{maxWidth:540}]}>
  {wide?<View style={[s.story,{height:storyHeight}]}>
@@ -34,16 +63,18 @@ export default function AuthScreen({onSignedIn,onGuest}:Props){
    <View style={{flex:1,minWidth:0,gap:8}}><View style={s.brand}><View style={s.mobileMark}><SpiderMark size={25} color={C.red}/></View><Text style={[s.logotype,{fontSize:21}]}>GYM<Text style={{color:C.red}}>FLOW</Text></Text></View><Text style={[s.mobileMotto,compact&&{fontSize:28,lineHeight:31}]}>NEVER <Text style={s.mottoRed}>GIVE UP.</Text></Text></View>
    <View style={[s.mobileEmblem,dense&&{minHeight:74}]}><SpinSpider size={dense?62:compact?78:94}/></View>
  </View>}
- <View style={[s.formColumn,wide&&{maxWidth:490},!wide&&{maxWidth:520}]}><AuthForm onSignedIn={onSignedIn} onGuest={onGuest} onClose={()=>{Keyboard.dismiss();setFormOpen(false)}} compact={!wide} dense={dense}/></View>
+ <Animated.View style={[s.formColumn,wide&&{maxWidth:490},!wide&&{maxWidth:520},{transform:wide?[{translateX:formOffset}]:[{translateY:formOffset}]}]}><AuthForm onSignedIn={onSignedIn} onGuest={onGuest} onClose={()=>changeScene(false)} inactive={!formActive} compact={!wide} dense={dense}/></Animated.View>
  </View>
- </ScrollView></KeyboardAvoidingView>}
+ </ScrollView></KeyboardAvoidingView></Animated.View>}
+ </View>
  </SafeAreaView>
 }
 const s=StyleSheet.create({
  root:{flex:1,backgroundColor:'#08090D'},
  city:{position:"absolute",top:0,left:0,right:0,bottom:0,width:'100%',height:'100%'},
  scrim:{position:"absolute",top:0,left:0,right:0,bottom:0,backgroundColor:'rgba(0,0,0,.46)'},
- landing:{flex:1,alignItems:'center',justifyContent:'center',paddingHorizontal:24,position:'relative'},
+ scene:{flex:1,position:'relative',overflow:'hidden'},sceneLayer:{position:"absolute",top:0,left:0,right:0,bottom:0},
+ landing:{alignItems:'center',justifyContent:'center',paddingHorizontal:24},
  landingCenter:{alignItems:'center',justifyContent:'center',gap:14,paddingVertical:16},
  landingEmblem:{alignItems:'center',justifyContent:'center'},
  landingName:{fontWeight:'900',letterSpacing:-1.6,color:C.white,textAlign:'center',textShadowColor:'#000',textShadowOffset:{width:0,height:3},textShadowRadius:13},

@@ -101,3 +101,7 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 - Nút X đóng form đăng nhập/đăng ký (không chuyển vào chế độ khách); màn hình thương hiệu hiện logo nhện 3D, tên GymFlow và icon tài khoản ở góc phải.
 - Icon tài khoản mở lại form sạch. Khi xác thực đang xử lý, nút đóng tạm vô hiệu hóa; đóng form xóa dữ liệu nhập, không thay đổi trạng thái đăng nhập.
 - Overlay đen nhẹ hơn, giữ nền thành phố và card kính tối, dùng chung cho Expo Web/iOS/Android.
+
+### V16 – Chuyển cảnh menu tài khoản
+- Khi đóng hoặc mở, hai màn hình chuyển cảnh crossfade 320ms; menu trượt nhẹ theo bố cục desktop/mobile, logo trung tâm xuất hiện với zoom nhẹ.
+- Overlay chuyển màu cùng màn hình, khóa thao tác trong chuyển cảnh để tránh kích hoạt nhầm, hủy animation khi rời màn hình và tôn trọng Reduce Motion (Web/Expo).

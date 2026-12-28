@@ -5,7 +5,7 @@ import {SPIDER as C,glass} from './SpiderTheme';
 import {firebaseEnabled,register,login,resetPassword,type FirebaseUser} from './firebase-auth';
 import {authErrorMessage,validateAuth,type AuthMode,type AuthFields} from './auth-validation';
 
-type Props={onSignedIn:(user:FirebaseUser,registered:boolean)=>void;onGuest?:()=>void;onClose?:()=>void;compact?:boolean;dense?:boolean};
+type Props={onSignedIn:(user:FirebaseUser,registered:boolean)=>void;onGuest?:()=>void;onClose?:()=>void;inactive?:boolean;compact?:boolean;dense?:boolean};
 type Glyph='user'|'email'|'lock'|'eye'|'eye-off'|'arrow'|'shield'|'close';
 function Icon({type,size=20,color=C.muted}:{type:Glyph;size?:number;color?:string}){
  const paths:Record<Glyph,string>={
@@ -20,7 +20,7 @@ function Icon({type,size=20,color=C.muted}:{type:Glyph;size?:number;color?:strin
  };
  return <Svg accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" {...(Platform.OS==='web'?{'aria-hidden':true}:{})} width={size} height={size} viewBox="0 0 24 24"><Path d={paths[type]} stroke={color} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" fill="none"/></Svg>
 }
-function useReducedMotion(){
+export function useReducedMotion(){
  const [reduced,setReduced]=useState(()=>Platform.OS==='web'&&typeof window!=='undefined'&&typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
  useEffect(()=>{
   if(Platform.OS==='web'&&typeof window!=='undefined'&&typeof window.matchMedia==='function'){
@@ -32,14 +32,15 @@ function useReducedMotion(){
  },[]);
  return reduced;
 }
-export default function AuthForm({onSignedIn,onGuest,onClose,compact=false,dense=false}:Props){
+export default function AuthForm({onSignedIn,onGuest,onClose,inactive=false,compact=false,dense=false}:Props){
  const [mode,setMode]=useState<AuthMode>('login'),[fields,setFields]=useState<AuthFields>({name:'',email:'',password:'',confirm:''}),[visible,setVisible]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const blocked=busy||inactive;
  const [tabsWidth,setTabsWidth]=useState(0);
  const reduced=useReducedMotion(),content=useRef(new Animated.Value(1)).current,indicator=useRef(new Animated.Value(0)).current,direction=useRef(1),running=useRef(false);
  const emailRef=useRef<React.ComponentRef<typeof TextInput>>(null),passwordRef=useRef<React.ComponentRef<typeof TextInput>>(null),confirmRef=useRef<React.ComponentRef<typeof TextInput>>(null);
  const set=(key:keyof AuthFields,value:string)=>{setFields(p=>({...p,[key]:value}));setError('');setNotice('')};
  const change=(next:AuthMode)=>{
-  if(running.current||next===mode)return;
+  if(inactive||running.current||next===mode)return;
   direction.current=next==='register'||next==='reset'?1:-1;
   content.stopAnimation();indicator.stopAnimation();content.setValue(reduced?1:0);
   setMode(next);setFields(p=>({...p,password:'',confirm:''}));setVisible(false);setError('');setNotice('');
@@ -52,7 +53,7 @@ export default function AuthForm({onSignedIn,onGuest,onClose,compact=false,dense
   ]);
   animations.start();return()=>animations.stop();
  },[mode,reduced,content,indicator]);
- const submit=async()=>{if(running.current||!firebaseEnabled)return;const invalid=validateAuth(mode,fields);if(invalid){setError(invalid);return}running.current=true;setBusy(true);setError('');setNotice('');
+ const submit=async()=>{if(inactive||running.current||!firebaseEnabled)return;const invalid=validateAuth(mode,fields);if(invalid){setError(invalid);return}running.current=true;setBusy(true);setError('');setNotice('');
  try{
   if(mode==='reset'){await resetPassword(fields.email);setNotice('Nếu email thuộc một tài khoản, bạn sẽ nhận được hướng dẫn đặt lại mật khẩu.');return}
   const signed=mode==='register'?await register(fields.name,fields.email,fields.password):await login(fields.email,fields.password);
@@ -64,24 +65,24 @@ export default function AuthForm({onSignedIn,onGuest,onClose,compact=false,dense
   {(mode!=='reset'||onClose)&&<View style={a.header}>
   {mode!=='reset'?<View style={a.tabs} onLayout={e=>setTabsWidth(e.nativeEvent.layout.width)}>
   {tabsWidth>0&&<Animated.View pointerEvents="none" style={[a.indicator,{width:(tabsWidth-10)/2,transform:[{translateX:indicator.interpolate({inputRange:[0,1],outputRange:[0,(tabsWidth-10)/2]})}]}]}/>}
-  {(['login','register'] as const).map(v=><Pressable key={v} accessibilityRole="button" accessibilityState={{selected:mode===v,disabled:busy}} disabled={busy} onPress={()=>change(v)} style={({pressed})=>[a.tab,dense&&!compact&&a.tabDense,pressed&&{opacity:.78}]}><Text style={[a.tabLabel,mode===v&&{color:C.white}]}>{v==='login'?'Đăng nhập':'Đăng ký'}</Text></Pressable>)}
+  {(['login','register'] as const).map(v=><Pressable key={v} accessibilityRole="button" accessibilityState={{selected:mode===v,disabled:blocked}} disabled={blocked} onPress={()=>change(v)} style={({pressed})=>[a.tab,dense&&!compact&&a.tabDense,pressed&&{opacity:.78}]}><Text style={[a.tabLabel,mode===v&&{color:C.white}]}>{v==='login'?'Đăng nhập':'Đăng ký'}</Text></Pressable>)}
   </View>:<Text style={a.resetHeader}>Tài khoản</Text>}
-  {!!onClose&&<Pressable accessibilityRole="button" accessibilityLabel="Đóng đăng nhập / đăng ký" accessibilityState={{disabled:busy}} disabled={busy} onPress={()=>{if(!running.current)onClose()}} style={({pressed})=>[a.close,busy&&{opacity:.45},pressed&&{opacity:.7}]}><Icon type="close" color={C.white} size={21}/></Pressable>}
+  {!!onClose&&<Pressable accessibilityRole="button" accessibilityLabel="Đóng đăng nhập / đăng ký" accessibilityState={{disabled:blocked}} disabled={blocked} onPress={()=>{if(!inactive&&!running.current)onClose()}} style={({pressed})=>[a.close,busy&&{opacity:.45},pressed&&{opacity:.7}]}><Icon type="close" color={C.white} size={21}/></Pressable>}
   </View>}
   <Animated.View style={[a.body,dense&&a.bodyDense,{opacity:content.interpolate({inputRange:[0,1],outputRange:[.2,1]}),transform:[{translateX:content.interpolate({inputRange:[0,1],outputRange:[reduced?0:direction.current*14,0]})}]}]}>
    <View style={{gap:dense?3:6}}><Text style={[a.title,compact&&{fontSize:30},dense&&a.titleDense]}>{mode==='register'?'Tạo tài khoản':mode==='reset'?'Quên mật khẩu?':'Chào mừng trở lại'}</Text><Text style={[a.sub,dense&&a.subDense]}>{mode==='register'?'Bắt đầu hành trình luyện tập của bạn.':mode==='reset'?'Nhập email để nhận liên kết đặt lại.':'Đăng nhập để tiếp tục hành trình của bạn.'}</Text></View>
-   {mode==='register'&&<View style={[a.field,dense&&a.fieldDense]}><Text style={a.label}>Tên hiển thị</Text><View style={[a.fieldControl,dense&&a.controlDense]} {...webData('gfAuthInput')}><Icon type="user"/><TextInput accessibilityLabel="Tên hiển thị" autoComplete="name" style={[a.input,dense&&a.inputDense]} value={fields.name} onChangeText={v=>set('name',v)} editable={!busy} maxLength={60} placeholder="Tên của bạn" placeholderTextColor={C.dim} returnKeyType="next" onSubmitEditing={()=>emailRef.current?.focus()}/></View></View>}
-   <View style={[a.field,dense&&a.fieldDense]}><Text style={a.label}>Email</Text><View style={[a.fieldControl,dense&&a.controlDense]} {...webData('gfAuthInput')}><Icon type="email"/><TextInput ref={emailRef} accessibilityLabel="Email" autoComplete="email" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} style={[a.input,dense&&a.inputDense]} value={fields.email} onChangeText={v=>set('email',v)} editable={!busy} placeholder="you@example.com" placeholderTextColor={C.dim} returnKeyType={mode==='reset'?'done':'next'} onSubmitEditing={()=>mode==='reset'?void submit():passwordRef.current?.focus()}/></View></View>
-   {mode!=='reset'&&<><View style={[a.field,dense&&a.fieldDense]}><Text style={a.label}>Mật khẩu</Text><View style={[a.fieldControl,dense&&a.controlDense]} {...webData('gfAuthInput')}><Icon type="lock"/><TextInput ref={passwordRef} accessibilityLabel="Mật khẩu" autoComplete={mode==='register'?'new-password':'current-password'} secureTextEntry={!visible} autoCapitalize="none" autoCorrect={false} style={[a.input,dense&&a.inputDense]} value={fields.password} onChangeText={v=>set('password',v)} editable={!busy} placeholder={mode==='register'?'Ít nhất 8 ký tự':'Nhập mật khẩu'} placeholderTextColor={C.dim} returnKeyType={mode==='register'?'next':'done'} onSubmitEditing={()=>mode==='register'?confirmRef.current?.focus():void submit()}/><Pressable accessibilityRole="button" accessibilityLabel={visible?'Ẩn mật khẩu':'Hiện mật khẩu'} style={a.show} onPress={()=>setVisible(v=>!v)}><Icon type={visible?'eye-off':'eye'} size={22}/></Pressable></View></View>
-   {mode==='register'&&<View style={[a.field,dense&&a.fieldDense]}><Text style={a.label}>Xác nhận mật khẩu</Text><View style={[a.fieldControl,dense&&a.controlDense]} {...webData('gfAuthInput')}><Icon type="lock"/><TextInput ref={confirmRef} accessibilityLabel="Xác nhận mật khẩu" autoComplete="new-password" secureTextEntry={!visible} autoCapitalize="none" autoCorrect={false} style={[a.input,dense&&a.inputDense]} value={fields.confirm} onChangeText={v=>set('confirm',v)} editable={!busy} placeholder="Nhập lại mật khẩu" placeholderTextColor={C.dim} returnKeyType="done" onSubmitEditing={()=>void submit()}/></View></View>}</>}
-   {mode==='login'&&<Pressable accessibilityRole="button" onPress={()=>change('reset')} style={[a.link,dense&&!compact&&a.linkDense]}><Text style={a.linkText}>Quên mật khẩu?</Text></Pressable>}
+   {mode==='register'&&<View style={[a.field,dense&&a.fieldDense]}><Text style={a.label}>Tên hiển thị</Text><View style={[a.fieldControl,dense&&a.controlDense]} {...webData('gfAuthInput')}><Icon type="user"/><TextInput accessibilityLabel="Tên hiển thị" autoComplete="name" style={[a.input,dense&&a.inputDense]} value={fields.name} onChangeText={v=>set('name',v)} editable={!blocked} maxLength={60} placeholder="Tên của bạn" placeholderTextColor={C.dim} returnKeyType="next" onSubmitEditing={()=>emailRef.current?.focus()}/></View></View>}
+   <View style={[a.field,dense&&a.fieldDense]}><Text style={a.label}>Email</Text><View style={[a.fieldControl,dense&&a.controlDense]} {...webData('gfAuthInput')}><Icon type="email"/><TextInput ref={emailRef} accessibilityLabel="Email" autoComplete="email" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} style={[a.input,dense&&a.inputDense]} value={fields.email} onChangeText={v=>set('email',v)} editable={!blocked} placeholder="you@example.com" placeholderTextColor={C.dim} returnKeyType={mode==='reset'?'done':'next'} onSubmitEditing={()=>mode==='reset'?void submit():passwordRef.current?.focus()}/></View></View>
+   {mode!=='reset'&&<><View style={[a.field,dense&&a.fieldDense]}><Text style={a.label}>Mật khẩu</Text><View style={[a.fieldControl,dense&&a.controlDense]} {...webData('gfAuthInput')}><Icon type="lock"/><TextInput ref={passwordRef} accessibilityLabel="Mật khẩu" autoComplete={mode==='register'?'new-password':'current-password'} secureTextEntry={!visible} autoCapitalize="none" autoCorrect={false} style={[a.input,dense&&a.inputDense]} value={fields.password} onChangeText={v=>set('password',v)} editable={!blocked} placeholder={mode==='register'?'Ít nhất 8 ký tự':'Nhập mật khẩu'} placeholderTextColor={C.dim} returnKeyType={mode==='register'?'next':'done'} onSubmitEditing={()=>mode==='register'?confirmRef.current?.focus():void submit()}/><Pressable accessibilityRole="button" accessibilityLabel={visible?'Ẩn mật khẩu':'Hiện mật khẩu'} disabled={blocked} style={a.show} onPress={()=>setVisible(v=>!v)}><Icon type={visible?'eye-off':'eye'} size={22}/></Pressable></View></View>
+   {mode==='register'&&<View style={[a.field,dense&&a.fieldDense]}><Text style={a.label}>Xác nhận mật khẩu</Text><View style={[a.fieldControl,dense&&a.controlDense]} {...webData('gfAuthInput')}><Icon type="lock"/><TextInput ref={confirmRef} accessibilityLabel="Xác nhận mật khẩu" autoComplete="new-password" secureTextEntry={!visible} autoCapitalize="none" autoCorrect={false} style={[a.input,dense&&a.inputDense]} value={fields.confirm} onChangeText={v=>set('confirm',v)} editable={!blocked} placeholder="Nhập lại mật khẩu" placeholderTextColor={C.dim} returnKeyType="done" onSubmitEditing={()=>void submit()}/></View></View>}</>}
+   {mode==='login'&&<Pressable accessibilityRole="button" disabled={blocked} onPress={()=>change('reset')} style={[a.link,dense&&!compact&&a.linkDense]}><Text style={a.linkText}>Quên mật khẩu?</Text></Pressable>}
    {!firebaseEnabled&&<Text style={a.info}>Firebase chưa được kết nối với project. Bạn có thể tiếp tục sử dụng chế độ hiện tại.</Text>}
    {!!error&&<Text accessibilityLiveRegion="polite" style={a.error}>{error}</Text>}
    {!!notice&&<Text accessibilityLiveRegion="polite" style={a.info}>{notice}</Text>}
-   <Pressable accessibilityRole="button" accessibilityState={{disabled:busy||!firebaseEnabled,busy}} disabled={busy||!firebaseEnabled} onPress={submit} {...webData('gfAuthPrimary')} style={({pressed})=>[a.primary,dense&&a.primaryDense,(busy||!firebaseEnabled)&&{opacity:.5},pressed&&{opacity:.8}]}>{busy?<ActivityIndicator color={C.white}/>:<Text style={a.primaryText}>{mode==='login'?'Đăng nhập':mode==='register'?'Đăng ký':'Gửi hướng dẫn'}</Text>}</Pressable>
-   {mode==='reset'&&<Pressable accessibilityRole="button" onPress={()=>change('login')} style={[a.link,dense&&!compact&&a.linkDense]}><Text style={a.linkText}>Quay lại đăng nhập</Text></Pressable>}
+   <Pressable accessibilityRole="button" accessibilityState={{disabled:blocked||!firebaseEnabled,busy}} disabled={blocked||!firebaseEnabled} onPress={submit} {...webData('gfAuthPrimary')} style={({pressed})=>[a.primary,dense&&a.primaryDense,(busy||!firebaseEnabled)&&{opacity:.5},pressed&&{opacity:.8}]}>{busy?<ActivityIndicator color={C.white}/>:<Text style={a.primaryText}>{mode==='login'?'Đăng nhập':mode==='register'?'Đăng ký':'Gửi hướng dẫn'}</Text>}</Pressable>
+   {mode==='reset'&&<Pressable accessibilityRole="button" disabled={blocked} onPress={()=>change('login')} style={[a.link,dense&&!compact&&a.linkDense]}><Text style={a.linkText}>Quay lại đăng nhập</Text></Pressable>}
   </Animated.View>
-  {!!onGuest&&<View style={[a.guestArea,dense&&{gap:4}]}><View style={a.divider}/><Pressable accessibilityRole="button" disabled={busy} onPress={onGuest} style={[a.guest,dense&&!compact&&{minHeight:34}]}><Text style={a.guestText}>Tiếp tục với dữ liệu trên thiết bị</Text><Icon type="arrow" size={18}/></Pressable></View>}
+  {!!onGuest&&<View style={[a.guestArea,dense&&{gap:4}]}><View style={a.divider}/><Pressable accessibilityRole="button" disabled={blocked} onPress={onGuest} style={[a.guest,dense&&!compact&&{minHeight:34}]}><Text style={a.guestText}>Tiếp tục với dữ liệu trên thiết bị</Text><Icon type="arrow" size={18}/></Pressable></View>}
   {!dense&&<View style={a.security}><Icon type="shield" size={16} color={C.dim}/><Text style={a.securityText}>Xác thực bảo mật bằng Firebase</Text></View>}
  </View>
 }

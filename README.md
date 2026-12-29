@@ -117,3 +117,10 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 - Desktop: ba cụm capsule nổi (logo, điều hướng chính, giỏ hàng và avatar), viền Crimson với active pill chạy giữa 4 tab.
 - Mobile: dock nổi gọn ở đáy, icon và nhãn luôn hiện, nút giỏ hàng vẫn trên header; chừa khoảng an toàn bên dưới.
 - Một lớp indicator chuyển động bằng CSS transform (Web) và native driver (Expo), tôn trọng reduced motion; không blur động hoặc thư viện mới.
+
+### V20 – Workout Journal & đồng bộ Firebase
+- Ghi nhật ký theo ngày trong tab Lịch tập: chọn bài đã lên lịch hoặc tự nhập, ghi set × reps và kg thực tế; chỉnh sửa, xóa có xác nhận; PR theo mức tạ cao nhất (hoặc reps khi 0 kg).
+- Đồng bộ lịch tập, mẫu tập, hồ sơ và nhật ký của UID Firebase qua Cloud Firestore. Giỏ hàng và dữ liệu khách/ChatGPT cũ vẫn lưu riêng trên thiết bị; không tự nhập hoặc xóa dữ liệu khách.
+- Bản cục bộ được giữ khi mất mạng. Đồng bộ hợp nhất ba chiều theo ID, không nhân đôi khi thử lại; nếu cùng mục bị sửa khác nhau, người dùng chọn bản ưu tiên, không tự ghi đè. Có nút Đồng bộ ngay, trạng thái và thử lại.
+- Firestore Standard dùng project GymFlow, database mặc định ở Singapore (asia-southeast1), Spark miễn phí, rules owner-only; không cho query/list collection. Mỗi UID có một tài liệu snapshot phiên bản, giới hạn 850 KB JSON; khi vượt giới hạn vẫn giữ bản thiết bị và báo lỗi. Không lưu mật khẩu, email, giỏ hàng hay dữ liệu tài khoản khách vào Firestore. Chưa hỗ trợ thanh toán thật.
+- Chạy `npm run test:journal`, `npm run test:sync`, `npm run test:planner` và `npm run typecheck`. Triển khai Rules trong project đúng đích: `firebase deploy --only firestore:rules --project gymflow-d6737`. Dùng Auth + Firestore emulator với project demo và biến môi trường Auth emulator đã có.

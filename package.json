@@ -28,7 +28,9 @@
     "typecheck": "tsc --noEmit",
     "build:sites": "expo export -p web && node scripts/build-sites-worker.mjs",
     "dev": "node scripts/preview-sites.mjs",
-    "test:planner": "node scripts/test-planner.mjs"
+    "test:planner": "node scripts/test-planner.mjs",
+    "test:journal": "node scripts/test-journal.mjs",
+    "test:sync": "node scripts/test-sync.mjs"
   },
   "private": true
 }

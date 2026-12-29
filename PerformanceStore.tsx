@@ -3,7 +3,7 @@ import {Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimen
 import Svg,{Circle,Path} from 'react-native-svg';
 import {SPIDER as C,ComicBackdrop,glass} from './SpiderTheme';
 import {ProductArt} from './ProductArt';
-import {CartIcon} from './Motion';
+import {CartIcon,motionCard,useActionPulse,EnergyPulse} from './Motion';
 import {CATEGORIES,PRICE_RANGES,SORTS,DEFAULT_FILTERS,activeFilterCount,categoryLabel,filterProducts,type Product,type StoreFilters} from './product-catalog';
 
 type Props={catalog:readonly Product[];filters:StoreFilters;onFilters:(next:StoreFilters)=>void;cart:Record<string,number>;onAdd:(id:string,quantity:number)=>void;money:(n:number)=>string};
@@ -58,12 +58,13 @@ export default function PerformanceStore({catalog,filters,onFilters,cart,onAdd,m
  const {width}=useWindowDimensions(),desktop=width>=900,compact=width<360,two=width>=360,cols=desktop?(width>=1180?3:2):two?2:1;
  const [filterOpen,setFilterOpen]=useState(false),[pending,setPending]=useState<StoreFilters>(filters);
  const [detail,setDetail]=useState<Product|null>(null),[notice,setNotice]=useState('');
+ const [cartPulse,playCartPulse]=useActionPulse<string>();
  const results=useMemo(()=>filterProducts(catalog,filters),[catalog,filters]),count=activeFilterCount(filters);
  const pendingCount=useMemo(()=>filterProducts(catalog,pending).length,[catalog,pending]);
  const reset=()=>{onFilters({...DEFAULT_FILTERS});setNotice('')};
  const change=(next:StoreFilters)=>{onFilters(next);setNotice('')};
  const filterPanel=()=>{setPending({...filters});setFilterOpen(true)};
- const added=(p:Product,n=1)=>{onAdd(p.id,n);setNotice('Đã thêm '+n+' '+p.name+' vào giỏ.')};
+ const added=(p:Product,n=1)=>{onAdd(p.id,n);playCartPulse(p.id);setNotice('Đã thêm '+n+' '+p.name+' vào giỏ.')};
  const chips=[...(filters.query.trim()?[{key:'query',label:'Tìm: '+filters.query.trim(),clear:()=>change({...filters,query:''})}]:[]),
  ...(filters.category!=='all'?[{key:'category',label:categoryLabel(filters.category),clear:()=>change({...filters,category:'all'})}]:[]),
  ...(filters.price!=='all'?[{key:'price',label:PRICE_RANGES.find(o=>o.id===filters.price)!.label,clear:()=>change({...filters,price:'all'})}]:[]),
@@ -87,9 +88,10 @@ export default function PerformanceStore({catalog,filters,onFilters,cart,onAdd,m
    <View style={s.list}><View style={s.resultsHead}><View style={{flex:1,minWidth:0}}><Text style={s.resultsTitle}>{results.length} sản phẩm</Text><Text style={s.meta}>{filters.category==='all'?'Tất cả danh mục':categoryLabel(filters.category)} · {SORTS.find(o=>o.id===filters.sort)?.label}</Text></View>{count>0&&<Action label="Xóa tất cả" onPress={reset}/>}</View>
     {chips.length>0&&<View style={s.chipRow}>{chips.map(chip=><Pressable key={chip.key} accessibilityRole="button" accessibilityLabel={'Bỏ lọc '+chip.label} onPress={chip.clear} style={s.activeChip}><Text style={s.activeChipText} numberOfLines={1}>{chip.label}</Text><Icon name="close" size={14} color={C.redLight}/></Pressable>)}</View>}
     {!!notice&&<View style={s.notice}><Icon name="check" color={C.redLight}/><Text style={s.noticeText} accessibilityLiveRegion="polite">{notice}</Text></View>}
-    {results.length===0?<View {...glass('panel')} style={s.empty}><View style={s.emptyIcon}><Icon name="search" size={29} color={C.redLight}/></View><Text style={s.emptyTitle}>{filters.category==='protein'&&!catalog.some(p=>p.category==='protein')?'Chưa có sản phẩm Protein':'Không tìm thấy sản phẩm'}</Text><Text style={s.emptyText}>{filters.category==='protein'&&!catalog.some(p=>p.category==='protein')?'Danh mục này dành cho sữa protein, đồ uống và thực phẩm giàu protein khác.':'Thử từ khóa hoặc khoảng giá khác.'}</Text><Action label="Xem tất cả sản phẩm" onPress={reset} primary/></View>:<View style={s.grid}>{results.map(p=><View key={p.id} {...glass('panel')} style={[s.card,{width:cols===3?'32%':cols===2?'48%':'100%'},!desktop&&{padding:10,gap:9}]}>
+    {results.length===0?<View {...glass('panel')} style={s.empty}><View style={s.emptyIcon}><Icon name="search" size={29} color={C.redLight}/></View><Text style={s.emptyTitle}>{filters.category==='protein'&&!catalog.some(p=>p.category==='protein')?'Chưa có sản phẩm Protein':'Không tìm thấy sản phẩm'}</Text><Text style={s.emptyText}>{filters.category==='protein'&&!catalog.some(p=>p.category==='protein')?'Danh mục này dành cho sữa protein, đồ uống và thực phẩm giàu protein khác.':'Thử từ khóa hoặc khoảng giá khác.'}</Text><Action label="Xem tất cả sản phẩm" onPress={reset} primary/></View>:<View style={s.grid}>{results.map(p=><View key={p.id} {...motionCard('product',true)} style={[s.card,{width:cols===3?'32%':cols===2?'48%':'100%'},!desktop&&{padding:10,gap:9}]}>
+     <EnergyPulse event={cartPulse?.target===p.id?cartPulse.event:undefined}/>
      <Pressable accessibilityRole="button" accessibilityLabel={'Xem chi tiết '+p.name} onPress={()=>setDetail(p)} style={({pressed})=>[s.productTap,pressed&&{opacity:.8}]}>
-      <View style={[s.art,{height:desktop?174:compact?156:124}]}><ComicBackdrop variant="product"/><ProductArt type={p.id} size={desktop?150:compact?132:108}/><View style={s.artTag}><Text style={s.artTagText}>{categoryLabel(p.category)}</Text></View></View>
+      <View style={[s.art,{height:desktop?174:compact?156:124}]}><ComicBackdrop variant="product"/><ProductArt type={p.id} size={desktop?150:compact?132:108} motion/><View style={s.artTag}><Text style={s.artTagText}>{categoryLabel(p.category)}</Text></View></View>
       <View style={s.productCopy}><Text style={[s.productName,!desktop&&{fontSize:15,lineHeight:20}]} numberOfLines={2}>{p.name}</Text><Text style={[s.productDetail,!desktop&&{fontSize:12,lineHeight:17}]} numberOfLines={2}>{p.detail}</Text></View>
      </Pressable>
      <View style={s.priceRow}><Text style={[s.price,!desktop&&{fontSize:16}]}>{money(p.price)}</Text>{(cart[p.id]??0)>0&&<Text style={s.inCart}>{cart[p.id]} trong giỏ</Text>}</View>

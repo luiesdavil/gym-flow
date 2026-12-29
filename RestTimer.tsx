@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
 import {SPIDER as C,glass} from './SpiderTheme';
+import {MotionFill} from './Motion';
 export default function RestTimer(){
  const [preset,setPreset]=useState(60),[remaining,setRemaining]=useState(60),[end,setEnd]=useState<number|null>(null);
  useEffect(()=>{if(end===null)return;const tick=()=>{const value=Math.max(0,Math.ceil((end-Date.now())/1000));setRemaining(value);if(!value)setEnd(null)};tick();const timer=setInterval(tick,200);return()=>clearInterval(timer)},[end]);
@@ -8,7 +9,7 @@ export default function RestTimer(){
  const toggle=()=>{if(end!==null){setRemaining(Math.max(0,Math.ceil((end-Date.now())/1000)));setEnd(null)}else{const duration=remaining||preset;setRemaining(duration);setEnd(Date.now()+duration*1000)}};
  return <View {...glass('panel')} style={t.panel}>
  <View style={t.head}><View style={{flex:1}}><Text style={t.title}>Đồng hồ nghỉ giữa set</Text><Text style={t.meta}>Chọn thời gian nghỉ của bạn.</Text></View><Text style={t.clock} accessibilityLabel={remaining+' giây còn lại'}>{String(Math.floor(remaining/60)).padStart(2,'0')}:{String(remaining%60).padStart(2,'0')}</Text></View>
- <View style={t.track}><View style={[t.fill,{width:(remaining/preset*100)+'%'}]}/></View>
+ <View style={t.track}><MotionFill ratio={remaining/preset} style={t.fill}/></View>
  <View style={t.row}>{[30,60,90,120].map(n=><Pressable accessibilityRole="button" accessibilityState={{selected:n===preset}} key={n} onPress={()=>choose(n)} style={[t.preset,n===preset&&t.active]}><Text style={t.label}>{n}s</Text></Pressable>)}</View>
  <View style={t.row}><Pressable accessibilityRole="button" onPress={toggle} style={[t.preset,t.primary]}><Text style={t.label}>{end!==null?'Tạm dừng':remaining===0?'Bắt đầu lại':'Bắt đầu'}</Text></Pressable><Pressable accessibilityRole="button" onPress={()=>choose(preset)} style={t.preset}><Text style={t.label}>Đặt lại</Text></Pressable></View>
  {remaining===0&&<Text accessibilityLiveRegion="polite" style={t.meta}>Hết thời gian nghỉ!</Text>}</View>

@@ -149,6 +149,12 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 - Tìm tiếng Việt có/không dấu, kết hợp danh mục và khoảng giá, sắp xếp giá/tên, xóa từng bộ lọc hoặc toàn bộ, kết quả trống có hướng dẫn. Chi tiết nhanh có số lượng, giá và thêm giỏ không rời trang.
 - Chưa có tồn kho, đánh giá hay thanh toán thật. Không đổi Firebase, dữ liệu người dùng hay dependencies. Kiểm thử: `npm run test:catalog`.
 
+### V25 – Crimson Motion
+- Viền Crimson Edge và nâng thẻ tương tác nhẹ trên desktop; Product Lift phóng ảnh vector khi hover, không theo dõi con trỏ trên từng frame.
+- Energy Pulse một lần khi hoàn thành bài, ghi set, đạt PR thật hoặc thêm giỏ; không chạy khi tải dữ liệu, đồng bộ hay bỏ đánh dấu. Tự dọn sau 550ms.
+- Thanh tiến độ/biểu đồ chuyển động bằng scale transform; vòng SVG hiển thị ngay giá trị mới để tránh tô lại từng khung hình; không thay đổi giá trị thật. Hiệu ứng ngắn hơn trên thiết bị cảm ứng, tôn trọng prefers-reduced-motion.
+- Không thêm dependency, particle, video hay blur động. Native giữ hành vi sẵn có; không đổi dữ liệu/Firebase.
+
 ## Firebase Hosting (web độc lập)
 
 Bản web dùng Expo static export và Firebase Authentication/Firestore hiện có. Không cần quyền ChatGPT Sites.

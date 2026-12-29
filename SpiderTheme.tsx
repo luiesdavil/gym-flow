@@ -89,6 +89,28 @@ export const TechStyles=React.memo(function TechStyles(){
  [role=button]:focus-visible,[role=checkbox]:focus-visible,[role=tab]:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #ff5975!important;outline-offset:3px}
  @media(max-width:939px){[data-gf-glass=sidebar]{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:rgba(17,18,25,.98)!important;}}
  @supports not (backdrop-filter:blur(1px)){[data-gf-glass=panel],[data-gf-glass=modal],[data-gf-glass=sidebar]{background-color:rgba(22,24,32,.97)!important;}}
+ /* Crimson Motion: one static glow layer per interactive card, only shown on demand. */
+ [data-gf-motion-card]::after{content:"";position:absolute;inset:0;border:1px solid #FF6D87;border-radius:inherit;box-shadow:inset 0 0 16px rgba(239,35,71,.17),0 0 12px rgba(239,35,71,.16);pointer-events:none;opacity:0;z-index:3;transition:opacity 150ms ease-out}
+ [data-gf-motion-card]:focus-within::after{opacity:.72}
+ @media(hover:hover) and (pointer:fine){
+  [data-gf-motion-card]{transition:transform 180ms cubic-bezier(.22,.61,.36,1),opacity 120ms ease}
+  [data-gf-motion-card]:hover{transform:translateY(-2px)}
+  [data-gf-motion-card]:hover::after{opacity:.85}
+  [data-gf-product-visual]{transition:transform 220ms cubic-bezier(.22,.61,.36,1)}
+  [data-gf-motion-card=product]:hover [data-gf-product-visual],[data-gf-motion-card=suggest]:hover [data-gf-product-visual]{transform:scale(1.045) translateY(-2px)}
+ }
+ [data-gf-meter]{transition:transform 220ms cubic-bezier(.22,.61,.36,1)}
+ [data-gf-meter=x]{transform-origin:left center}
+ [data-gf-meter=y]{transform-origin:center bottom}
+ @keyframes gfEnergyPulse{0%{opacity:.8;transform:scale(.985)}60%{opacity:.38}100%{opacity:0;transform:scale(1.025)}}
+ [data-gf-energy-pulse]{position:absolute;inset:0;display:block;border-radius:inherit;border:2px solid #FF6D87;box-sizing:border-box;background:linear-gradient(120deg,rgba(239,35,71,.17),transparent 67%);box-shadow:inset 0 0 12px rgba(239,35,71,.26);opacity:0;pointer-events:none;z-index:4;animation:gfEnergyPulse 330ms ease-out 1 both}
+ [data-gf-energy-pulse=pr]{border-color:#FFA4B6;background:radial-gradient(ellipse at 18% 40%,rgba(239,35,71,.28),transparent 70%);animation-duration:460ms}
+ @media(pointer:coarse){[data-gf-energy-pulse]{animation-duration:250ms}[data-gf-energy-pulse=pr]{animation-duration:330ms}[data-gf-meter]{transition-duration:160ms}}
+ @media(prefers-reduced-motion:reduce){
+  [data-gf-motion-card],[data-gf-motion-card]::after,[data-gf-product-visual],[data-gf-meter]{transition:none!important}
+  [data-gf-motion-card],[data-gf-product-visual]{transform:none!important}
+  [data-gf-energy-pulse]{animation:none!important;display:none!important}
+ }
  /* Browser-side transitions animate only opacity/transform and release layers on completion. */
  @keyframes gfSceneIn{0%{opacity:0}100%{opacity:1}}
  @keyframes gfSceneOut{0%{opacity:1}100%{opacity:0}}

@@ -6,6 +6,7 @@ import {
  journalDayStats,journalEntryId,personalRecords,removeJournalEntry,saveJournalEntry,validateJournalDraft
 } from './journal';
 import {groupJournalRows,improvesRecord,dayRecordCount,exerciseTrend} from './workout-log';
+import {EnergyPulse,MotionFill,useActionPulse} from './Motion';
 
 type Props={
  day:string;
@@ -69,7 +70,8 @@ export default function WorkoutJournal({day,journal,onChange,tasks}:Props){
  const [drafts,setDrafts]=useState<Record<string,Draft>>({});
  const [edits,setEdits]=useState<Record<string,Edit|undefined>>({});
  const [errors,setErrors]=useState<Record<string,string>>({});
- const [notice,setNotice]=useState<{day:string;text:string;pr?:boolean}|null>(null);
+ const [notice,setNotice]=useState<{day:string;text:string;pr?:boolean;animate?:boolean}|null>(null);
+ const [logPulse,playLogPulse]=useActionPulse<{day:string;pr:boolean}>();
  const [confirm,setConfirm]=useState<{day:string;id:string}|null>(null);
  const [expandedTasks,setExpandedTasks]=useState(false),[expandedRecords,setExpandedRecords]=useState(false);
  const [opened,setOpened]=useState<Record<string,boolean>>({});
@@ -120,7 +122,8 @@ export default function WorkoutJournal({day,journal,onChange,tasks}:Props){
    setDrafts(prev=>({...prev,[day]:{exercise:entry.exercise,sets:'1',reps:String(entry.reps),kg:String(entry.kg),...(entry.taskId?{taskId:entry.taskId}:{})}}));
    setComposer(prev=>({...prev,[day]:false}));setOpened(prev=>({...prev,[day+':'+exerciseKey(entry.exercise)]:true}));errorFor(day,'');
   }
-  setNotice({day,pr:newPR,text:isEdit?'Đã cập nhật bài tập.':newPR?'PR mới! Đã ghi nhận set tập.':'Đã ghi nhận 1 set thực tế.'});
+  if(!isEdit)playLogPulse({day,pr:newPR});
+  setNotice({day,pr:newPR,animate:!isEdit,text:isEdit?'Đã cập nhật bài tập.':newPR?'PR mới! Đã ghi nhận set tập.':'Đã ghi nhận 1 set thực tế.'});
  }
  function startEdit(row:JournalEntry){
   setConfirm(null);setNotice(null);
@@ -145,7 +148,7 @@ export default function WorkoutJournal({day,journal,onChange,tasks}:Props){
   return <View style={s.trend}>
    <View style={s.sectionHead}><Text style={s.miniTitle}>TIẾN BỘ</Text><Text style={s.caption}>{unit==='kg'?'Tạ nặng nhất':'Reps cao nhất'} · tối đa 7 ngày có ghi</Text></View>
    {points.length>0?<View style={s.chart}>{points.map(point=><View key={point.date} style={s.chartCol} accessible accessibilityLabel={dayLabel(point.date)+': '+number(point.value)+' '+unit}>
-    <Text numberOfLines={1} adjustsFontSizeToFit style={s.chartValue}>{number(point.value)}</Text><View style={s.chartTrack}><View style={[s.chartBar,{height:point.value?Math.max(4,point.value/max*48):2}]}/></View><Text style={s.chartDate}>{point.date.slice(8)}/{Number(point.date.slice(5,7))}</Text>
+    <Text numberOfLines={1} adjustsFontSizeToFit style={s.chartValue}>{number(point.value)}</Text><View style={s.chartTrack}><MotionFill axis="y" extent={48} ratio={(point.value?Math.max(4,point.value/max*48):2)/48} style={s.chartBar}/></View><Text style={s.chartDate}>{point.date.slice(8)}/{Number(point.date.slice(5,7))}</Text>
    </View>)}</View>:<Text style={s.caption}>Chưa có điểm dữ liệu.</Text>}
   </View>
  }
@@ -169,7 +172,7 @@ export default function WorkoutJournal({day,journal,onChange,tasks}:Props){
    <Text style={s.label}>Tên bài tập</Text><TextInput accessibilityLabel="Tên bài tập nhật ký" value={draft.exercise} onChangeText={changeName} maxLength={100} placeholder="VD: Bench Press" placeholderTextColor={C.dim} style={s.input} returnKeyType="next"/>
   </View>
   {!activeGroup&&composing&&<View style={s.exerciseCard}><Text style={s.entryName}>{draft.exercise.trim()||'Bài tập mới'}</Text>{setHeader}{newRow(1)}</View>}
-  {notice?.day===day&&<View style={[s.notice,notice.pr&&s.prNotice]}><Text style={s.success} accessibilityLiveRegion="polite">{notice.text}</Text></View>}
+  {notice?.day===day&&<View style={[s.notice,notice.pr&&s.prNotice]}><EnergyPulse event={notice.animate&&logPulse?.target.day===day?logPulse.event:undefined} kind={logPulse?.target.pr?'pr':'normal'}/><Text style={s.success} accessibilityLiveRegion="polite">{notice.text}</Text></View>}
   <View style={s.sectionHead}><Text style={s.section}>Lịch sử buổi tập</Text><Text style={s.caption}>{groups.length} bài · {number(stats.reps)} reps</Text></View>
   {groups.length===0?<View style={s.empty}><Text style={s.emptyTitle}>Chưa có bài tập đã ghi.</Text><Text style={s.caption}>Thêm set đầu tiên để bắt đầu theo dõi.</Text></View>:groups.map((group,i)=>{
    const groupId=day+':'+group.key;

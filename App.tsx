@@ -20,7 +20,7 @@ import {TrainingHero,WeeklyInsights} from './TrainingHub';
 import {localDay as key, calendarSelection, visibleDay, nextDayCheckDelay} from './calendar-time';
 import {type CloudBase,type CloudData} from './cloud-model';
 import {useCloudSync} from './useCloudSync';
-import {Reveal, RevealScrollContext} from './Motion';
+import {Reveal, RevealScrollContext, motionCard, EnergyPulse, MotionFill, useActionPulse} from './Motion';
 import {SPIDER, ComicBackdrop, SpiderMark, NavGlyph, SpinSpider, TechStyles, GlassAtmosphere, glass} from './SpiderTheme';
 import {applyRoutineWeeks, restoreTask, type Routine, uid, formatWeekRange, summarizeDashboard} from './planner';
 type Task={id:string;title:string;done:boolean};
@@ -50,6 +50,7 @@ function AuthLink({logout=false}:{logout?:boolean}){
 function Avatar({name,size=42}:{name:string;size?:number}){return <View style={[s.avatar,{height:size,width:size,borderRadius:size/2}]}><Text style={{fontSize:size*.43,fontWeight:'900',color:C.white}}>{name.trim().slice(0,1).toUpperCase()||'G'}</Text></View>}
 export default function App(){
  const {width}=useWindowDimensions();const wide=width>=900, large=width>=1180;
+ const [completedPulse,playCompletedPulse]=useActionPulse<{day:string;id:string}>();
  const [today,setToday]=useState(()=>key(new Date())); const [screen,setScreen]=useState<Screen>('dashboard');
  const [pinnedDay,setPinnedDay]=useState<string|null>(null);const selected=visibleDay(today,pinnedDay);
  const setSelected=(day:string)=>{const now=key(new Date());setToday(now);setPinnedDay(calendarSelection(day,now))};
@@ -98,7 +99,7 @@ export default function App(){
  const count=ITEMS.reduce((a,p)=>a+(cart[p.id]??0),0),total=ITEMS.reduce((a,p)=>a+p.price*(cart[p.id]??0),0);
  const go=(next:Screen)=>{if(next==='calendar'&&screen!=='calendar')followToday();scrollRef.current?.scrollTo({y:0,animated:false});setScreen(next);setCartOpen(false);setSaved(false);setNotice('');setCopied('');if(next==='profile')setDraft(profile)};
  const add=()=>{const title=entry.trim();if(!title)return;setPlans(prev=>({...prev,[selected]:[...(prev[selected]??[]),makeTask(title)]}));setEntry('')};
- const toggle=(id:string)=>setPlans(prev=>({...prev,[selected]:(prev[selected]??[]).map(t=>t.id===id?{...t,done:!t.done}:t)}));
+ const toggle=(id:string)=>{if(tasks.some(t=>t.id===id&&!t.done))playCompletedPulse({day:selected,id});setPlans(prev=>({...prev,[selected]:(prev[selected]??[]).map(t=>t.id===id?{...t,done:!t.done}:t)}))};
  const remove=(id:string)=>{const index=tasks.findIndex(t=>t.id===id);if(index<0)return;setUndo({day:selected,task:tasks[index],index});setPlans(prev=>({...prev,[selected]:(prev[selected]??[]).filter(t=>t.id!==id)}))};
  const restore=()=>{if(!undo)return;setPlans(prev=>restoreTask(prev,undo.day,undo.task,undo.index));setUndo(null)};
  const move=(n:number)=>{setCopied('');setSelected(key(mode==='week'?plus(current,n*7):new Date(current.getFullYear(),current.getMonth()+n,1,12)))};
@@ -108,7 +109,7 @@ export default function App(){
  const openPlanner=()=>{setNotice('');setPlannerOpen(true)};
  const openOverviewCalendar=(create=false)=>{followToday();setMode('week');go('calendar');if(create)openPlanner()};
  const applyPlanner=(routine:Routine,start:Date,remember:boolean,weeks:1|4)=>{scrollRef.current?.scrollTo({y:0,animated:false});const result=applyRoutineWeeks(plans,routine,start,weeks);setPlans(result.plans);setSelected(result.firstDay??key(start));setScreen('calendar');setMode('week');setNotice(result.added?'Đã thêm '+result.added+' bài tập trong '+weeks+' tuần. '+result.skipped+' mục trùng được bỏ qua.':'Các bài tập này đã có trong lịch. Không thêm trùng.');if(remember)setSavedRoutines(prev=>[...prev,{...routine,id:uid()}]);};
- const progress=(completed:number,amount:number)=><View style={s.progress}><View style={[s.progressFill,{width:`${amount?Math.min(100,completed/amount*100):0}%`}]} /></View>;
+ const progress=(completed:number,amount:number)=><View style={s.progress}><MotionFill style={s.progressFill} ratio={amount?completed/amount:0}/></View>;
  const heading=screen==='dashboard'?'Tổng quan':screen==='calendar'?'Tập luyện':screen==='shop'?'Sản phẩm':'Hồ sơ cá nhân';
  const calendar=screen==='calendar'?<View {...glass("panel")} style={[s.card,s.trainingCard]}><View style={s.rowBetween}><View style={{flex:1,minWidth:0}}><Text style={s.trainingKicker}>KẾ HOẠCH TẬP</Text><Text style={s.h2}>{mode==='week'?formatWeekRange(week):`Tháng ${current.getMonth()+1} / ${current.getFullYear()}`}</Text><Text style={s.calendarLiveText}>{pinnedDay===null?'Tự cập nhật · ': 'Hôm nay · '}{WEEK[(date(today).getDay()+6)%7]}, {fmt(date(today))}</Text></View><View style={s.row}><Button secondary label="‹" accessibilityLabel={mode==='week'?'Tuần trước':'Tháng trước'} action={()=>move(-1)}/><Button secondary label="›" accessibilityLabel={mode==='week'?'Tuần sau':'Tháng sau'} action={()=>move(1)}/></View></View>
  <Button label="+ Thêm lịch tập" action={openPlanner}/><View style={[s.rowBetween,{flexWrap:'wrap'}]}><View {...glass("control")} style={s.segment}>{(['week','month'] as const).map(m=><Pressable key={m} onPress={()=>setMode(m)} accessibilityRole="button" accessibilityState={{selected:mode===m}} style={[s.segmentItem,mode===m&&s.segmentOn]}><Text style={[s.segmentText,mode===m&&{color:C.white}]}>{m==='week'?'Tuần':'Tháng'}</Text></Pressable>)}</View><Button secondary label="Hôm nay" action={followToday}/></View>
@@ -118,7 +119,8 @@ export default function App(){
  {tasks.length===0?<View {...glass("control")} style={s.empty}><View style={s.emptyIcon}><SpiderMark size={34} color={C.white}/></View><Text style={s.emptyTitle}>Bắt đầu buổi tập của bạn</Text><Text style={s.muted}>Thêm bài tập, set × reps hoặc mục tiêu nhỏ để theo dõi từng bước.</Text></View>:tasks.map((t,index)=>{
   const raw=t.title.trim(),parsed=exerciseNameFromTask(raw)||raw,title=raw.startsWith(parsed)?parsed:raw,planned=title!==raw?raw.slice(title.length).replace(/^\s*·?\s*/,''):'';
   const linked=(journal[selected]??[]).filter(row=>row.taskId===t.id);
-  return <View key={t.id} style={[s.trainingTask,t.done&&s.trainingTaskDone]}>
+  return <View key={t.id} {...motionCard('task')} style={[s.trainingTask,t.done&&s.trainingTaskDone]}>
+   <EnergyPulse event={t.done&&completedPulse?.target.day===selected&&completedPulse.target.id===t.id?completedPulse.event:undefined}/>
    <Pressable style={s.taskTap} accessibilityRole="checkbox" accessibilityLabel={t.title} aria-checked={t.done} accessibilityState={{checked:t.done}} onPress={()=>toggle(t.id)}>
     <View style={s.trainingIndex}><Text style={s.trainingIndexText}>{String(index+1).padStart(2,'0')}</Text></View>
     <View style={{flex:1,minWidth:0,gap:5}}><Text style={[s.taskName,t.done&&{color:C.muted}]}>{title}</Text>
@@ -130,7 +132,7 @@ export default function App(){
   </View>
  })}
  {undo&&<View style={s.undoRow}><Text accessibilityLiveRegion="polite" style={[s.muted,{flex:1}]}>Đã xóa bài tập ngày {fmt(date(undo.day))}.</Text><Button secondary label="Hoàn tác" action={restore}/></View>}<Text style={s.fieldLabel}>Thêm bài tập</Text><View style={s.row}><TextInput accessibilityLabel="Bài tập mới" style={s.input} placeholder="Ví dụ: Bench Press 3 × 10" placeholderTextColor={C.dim} value={entry} onChangeText={setEntry} onSubmitEditing={add} maxLength={120}/><Button label="+ Bài" action={add} disabled={!entry.trim()}/></View></View>:null;
- const stat=(label:string,value:string,description:string,accent=false)=>{const [a,b]=value.split('/').map(Number);const percent=value.endsWith('%')?Number.parseFloat(value):b?Math.min(100,100*a/b):0;return <View {...glass("panel")} style={[s.stat,accent&&{borderColor:'#653040'}]}><View style={s.rowBetween}><Text style={s.statLabel}>{label}</Text><View style={[s.statSignal,accent&&{backgroundColor:C.red}]}/></View><Text style={s.statNumber}>{value}</Text>{description?<Text style={s.meta}>{description}</Text>:null}<View style={s.statTrack}><View style={[s.statTrackLine,{width:(Math.max(0,percent)+'%') as any}]}/></View></View>};
+ const stat=(label:string,value:string,description:string,accent=false)=>{const [a,b]=value.split('/').map(Number);const percent=value.endsWith('%')?Number.parseFloat(value):b?Math.min(100,100*a/b):0;return <View {...glass("panel")} style={[s.stat,accent&&{borderColor:'#653040'}]}><View style={s.rowBetween}><Text style={s.statLabel}>{label}</Text><View style={[s.statSignal,accent&&{backgroundColor:C.red}]}/></View><Text style={s.statNumber}>{value}</Text>{description?<Text style={s.meta}>{description}</Text>:null}<View style={s.statTrack}><MotionFill style={s.statTrackLine} ratio={percent/100}/></View></View>};
  if(!startupElapsed)return <StartupSplash/>;
  if(firebaseEnabled&&firebaseError)return <SafeAreaView style={s.root}><TechStyles/><GlassAtmosphere/><View style={[s.root,s.center,{backgroundColor:'transparent'}]}><Text style={s.h2}>Không kết nối được Firebase</Text><Text style={[s.muted,{textAlign:'center'}]}>Kiểm tra kết nối và thử lại. Dữ liệu cũ chưa bị xóa.</Text><Button label="Thử lại" action={()=>setAuthRetry(v=>v+1)}/></View></SafeAreaView>;
  if(authReady&&showAuth)return <AuthScreen onSignedIn={signedIn} onGuest={()=>setGuest(true)}/>;
@@ -149,7 +151,7 @@ export default function App(){
  <Reveal key="dashboard-today"><View {...glass("panel")} style={s.card}><View style={s.rowBetween}><View style={{flex:1}}><Text style={s.h2}>Hôm nay tập gì?</Text><Text style={s.meta}>{WEEK[(date(today).getDay()+6)%7]}, {fmt(date(today))}</Text></View><View style={s.pill}><Text style={s.pillText}>{overview.todayDone}/{overview.today.length}</Text></View></View>
  {overview.today.length===0?<View style={s.overviewEmpty}><View style={s.smallIcon}><NavGlyph type="calendar" color={C.accentLight} size={25}/></View><Text style={s.muted}>Hôm nay chưa có bài tập.</Text><Button label="Tạo lịch tập" secondary action={()=>openOverviewCalendar(true)}/></View>:<>{overview.today.slice(0,3).map((task,i)=><View key={task.id} style={s.previewTask}><View style={[s.previewTaskIcon,task.done&&s.previewTaskDone]}><Text style={s.previewTaskNumber}>{task.done?'✓':String(i+1).padStart(2,'0')}</Text></View><Text style={[s.previewTaskName,task.done&&{color:C.muted,textDecorationLine:'line-through'}]} >{task.title}</Text></View>)}<View style={s.rowBetween}><Text style={s.meta}>{overview.today.length>3?'Còn '+(overview.today.length-3)+' bài':'Đã hoàn thành '+overview.todayDone+' bài'}</Text><Button secondary label="Xem buổi tập" action={()=>openOverviewCalendar(false)}/></View></>}
  </View></Reveal>
- <Reveal key="dashboard-suggestions"><View style={s.sectionHeading}><Text style={s.h2}>Sản phẩm gợi ý</Text><Button secondary label="Xem tất cả" action={()=>{setStoreFilters({...DEFAULT_FILTERS});go('shop')}}/></View><View style={s.suggestGrid}>{ITEMS.slice(0,3).map((p,i)=><View key={p.id} style={{width:large?'32.5%':wide?'48.5%':'100%',minWidth:0}}><Pressable {...glass("panel")} accessibilityRole="button" accessibilityLabel={'Xem '+p.name+' trong Sản phẩm'} onPress={()=>{setStoreFilters({...DEFAULT_FILTERS});go('shop')}} style={s.suggestCard}><View style={s.suggestArt}><ComicBackdrop variant="product"/><ProductArt type={p.id} compact/></View><View style={{flex:1,minWidth:0,gap:5}}><Text style={s.suggestName} numberOfLines={2}>{p.name}</Text><Text style={s.meta} numberOfLines={1}>{p.detail}</Text><Text style={s.suggestPrice}>{money(p.price)}</Text></View></Pressable></View>)}</View></Reveal>
+ <Reveal key="dashboard-suggestions"><View style={s.sectionHeading}><Text style={s.h2}>Sản phẩm gợi ý</Text><Button secondary label="Xem tất cả" action={()=>{setStoreFilters({...DEFAULT_FILTERS});go('shop')}}/></View><View style={s.suggestGrid}>{ITEMS.slice(0,3).map((p,i)=><View key={p.id} style={{width:large?'32.5%':wide?'48.5%':'100%',minWidth:0}}><Pressable {...motionCard('suggest',true)} accessibilityRole="button" accessibilityLabel={'Xem '+p.name+' trong Sản phẩm'} onPress={()=>{setStoreFilters({...DEFAULT_FILTERS});go('shop')}} style={s.suggestCard}><View style={s.suggestArt}><ComicBackdrop variant="product"/><ProductArt type={p.id} compact motion/></View><View style={{flex:1,minWidth:0,gap:5}}><Text style={s.suggestName} numberOfLines={2}>{p.name}</Text><Text style={s.meta} numberOfLines={1}>{p.detail}</Text><Text style={s.suggestPrice}>{money(p.price)}</Text></View></Pressable></View>)}</View></Reveal>
  </>}
  {screen==='calendar'&&<>
  {!!notice&&<View style={s.notice}><Text style={s.success}>{notice}</Text></View>}

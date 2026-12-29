@@ -1,11 +1,12 @@
 import React,{useId} from 'react';
 import {View} from 'react-native';
+import {productVisual} from './Motion';
 import Svg,{Defs,LinearGradient,Stop,Rect,Path,Ellipse,Text as SvgText,G} from 'react-native-svg';
-export const ProductArt=React.memo(function ProductArt({type,compact=false,size}:{type:string;compact?:boolean;size?:number}){
+export const ProductArt=React.memo(function ProductArt({type,compact=false,size,motion=false}:{type:string;compact?:boolean;size?:number;motion?:boolean}){
  const id=useId().replace(/[^a-zA-Z0-9]/g,''),label=type==='whey'?'WHEY':type==='creatine'?'CREATINE':type==='electro'?'ELECTRO':'GYMFLOW';
  const bottle=type==='shaker',packet=type==='electro',tub=type==='whey';
  const height=size??(compact?65:154),width=size??(compact?66:154);
- return <View style={{zIndex:1,position:'relative'}} accessible={false} importantForAccessibility='no-hide-descendants'><Svg accessible={false} width={width} height={height} viewBox="0 0 164 168">
+ return <View {...(motion?productVisual():{})} style={{zIndex:1,position:'relative'}} accessible={false} importantForAccessibility='no-hide-descendants'><Svg accessible={false} width={width} height={height} viewBox="0 0 164 168">
  <Defs><LinearGradient id={id+'body'} x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor="#090A0E"/><Stop offset=".23" stopColor="#333640"/><Stop offset=".53" stopColor="#14161D"/><Stop offset=".86" stopColor="#272A32"/><Stop offset="1" stopColor="#090A0E"/></LinearGradient><LinearGradient id={id+'label'} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#45121F"/><Stop offset=".55" stopColor="#C51A3B"/><Stop offset="1" stopColor="#70152C"/></LinearGradient></Defs>
  <Ellipse cx="82" cy="151" rx="57" ry="8" fill="#08090B" opacity=".72"/>
  {packet?<G><Rect x="42" y="18" width="83" height="126" rx="7" fill={'url(#'+id+'body)'} stroke="#62636B"/><Rect x="46" y="24" width="75" height="9" fill="#454852"/><Path d="M46 132H121M46 136H121" stroke="#51535A" strokeWidth="2"/><Path d="M46 44H121V111L46 124Z" fill={'url(#'+id+'label)'}/><Path d="M55 50L111 50M55 115L111 104" stroke="#F3667D" strokeWidth="2"/><SvgText x="83" y="81" textAnchor="middle" fontSize="14" fontWeight="800" fill="#FFF">{label}</SvgText><SvgText x="83" y="98" textAnchor="middle" fontSize="9" fontWeight="700" fill="#FFF">HYDRATION</SvgText></G>:

@@ -4,6 +4,7 @@ import Svg,{Circle,Path} from 'react-native-svg';
 import {ComicBackdrop,SPIDER as C,glass} from './SpiderTheme';
 import {workoutProgress,weeklyTraining,workoutTotals} from './training-insights';
 import type {Journal,JournalEntry} from './journal';
+import {MotionFill} from './Motion';
 
 const number=(value:number)=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(value);
 const dayShort=['T2','T3','T4','T5','T6','T7','CN'];
@@ -54,7 +55,7 @@ export function WeeklyInsights({days,journal,selected,onSelect,range}:{days:stri
   <View style={h.chart}>
    {info.activity.map((day,index)=><Pressable key={day.day} accessibilityRole="button" accessibilityLabel={`${dayShort[index]}, ${day.sets} set đã ghi`} aria-selected={day.day===selected} accessibilityState={{selected:day.day===selected}} onPress={()=>onSelect(day.day)} style={({pressed})=>[h.chartColumn,day.day===selected&&h.chartSelected,pressed&&{opacity:.75}]}>
     <Text style={h.chartNumber} numberOfLines={1} adjustsFontSizeToFit>{number(day.sets)}</Text>
-    <View style={h.chartTrack}><View style={[h.chartBar,{height:day.sets?Math.max(7,Math.round(66*day.sets/max)):2,backgroundColor:day.day===selected?C.redLight:day.sets?C.red:'#444650'}]}/></View>
+    <View style={h.chartTrack}><MotionFill axis="y" extent={66} ratio={(day.sets?Math.max(7,Math.round(66*day.sets/max)):2)/66} style={[h.chartBar,{backgroundColor:day.day===selected?C.redLight:day.sets?C.red:'#444650'}]}/></View>
     <Text style={[h.chartDay,day.day===selected&&{color:C.white}]}>{dayShort[index]}</Text>
    </Pressable>)}
   </View>

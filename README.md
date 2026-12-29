@@ -128,3 +128,10 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 ### V21 – Bảo vệ xung đột đồng bộ
 - Nếu sửa cùng một mục trên hai thiết bị đúng lúc Firestore trả kết quả, giữ cả bản cục bộ và bản máy chủ. Dừng ghi tự động cho tới khi chọn bản ưu tiên.
 - Lưu ngữ cảnh xung đột theo UID qua lần tải lại; các thay đổi ở mục khác vẫn được hợp nhất, không ảnh hưởng tài khoản khác. Không thay đổi cấu hình/rules Firebase.
+
+### V22 – Training Hub / Crimson Performance
+- Tab Tập luyện: thẻ lớn cho ngày được chọn, vòng tiến độ kế hoạch, bài tiếp theo, số set và tổng tải từ nhật ký thực tế; nút Bắt đầu/Tiếp tục đưa đến danh sách bài tập. Ngày trống có thể tạo kế hoạch.
+- Thẻ ngày dạng tuần, vẫn hỗ trợ tháng, hôm nay, mẫu lịch và sao chép tuần. Mỗi bài hiển thị tiến độ, thông tin kế hoạch và dòng nhật ký liên kết (nếu có), không giả định mức tạ hoặc nhóm cơ.
+- Desktop bố cục hai cột; mobile một cột, giữ đồng hồ nghỉ, editor, lịch sử và PR. Bản nháp nhật ký giữ khi đổi ngày trong cùng tài khoản và đặt lại khi đổi tài khoản hoặc rời tab.
+- Biểu đồ 7 ngày dùng số set đã ghi thực tế, có số liệu và chọn ngày; tổng tải = set × reps × kg, không tính kế hoạch chưa ghi.
+- Không đổi schema, logic đồng bộ, Firebase hoặc dependencies. Kiểm tra thêm `npm run test:training`.

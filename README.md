@@ -160,6 +160,10 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 - Chi tiết sản phẩm: desktop hai cột, mobile sheet gần toàn màn hình; hình minh họa, mô tả, quy cách, thành phần, bảng dinh dưỡng theo khẩu phần (nếu có), hương vị, cách dùng, dị ứng và bảo quản. Các mục thu gọn; thanh số lượng và tổng giá cố định.
 - Phụ kiện dùng thông số dung tích/chất liệu thay cho dinh dưỡng. Trường chưa có nhãn thật hiển thị Chưa cập nhật, không gán số 0, không giả định nguyên liệu, công dụng hoặc chứng nhận. Mô hình catalog hỗ trợ nhập thông tin xác minh sau. Giữ nguyên ID, giá, giỏ hàng và Firebase.
 
+### V27 – Gear Lab: sản phẩm mẫu Whey
+- Whey Protein có dữ liệu demo đầy đủ để xem thử mô tả, thành phần, khẩu phần/bảng dinh dưỡng, hương vị, cách dùng, cảnh báo và bảo quản. Nhãn DEMO và chú thích rõ tại card, thông tin chi tiết và bảng số liệu; không phải công thức hoặc hướng dẫn sản phẩm thật.
+- Chỉ điền dữ liệu mẫu cho một sản phẩm. Các sản phẩm còn lại vẫn giữ trường chưa cập nhật, giá/ID/giỏ hàng và Firebase không thay đổi.
+
 ## Firebase Hosting (web độc lập)
 
 Bản web dùng Expo static export và Firebase Authentication/Firestore hiện có. Không cần quyền ChatGPT Sites.

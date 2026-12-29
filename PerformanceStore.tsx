@@ -54,11 +54,14 @@ function DetailSection({title,open,onToggle,children}:{title:string;open:boolean
 function InfoLine({label,value}:{label:string;value?:string}){
  return <View style={s.infoLine}><Text style={[s.meta,{flex:1,minWidth:0}]}>{label}</Text><Text style={[s.infoValue,!value?.trim()&&s.unverifiedValue]}>{labelValue(value)}</Text></View>
 }
+function DetailField({label,value}:{label:string;value?:string}){
+ return <View style={s.detailField}><Text style={s.filterTitle}>{label}</Text><Text style={[s.detailText,!value?.trim()&&{color:C.muted}]}>{labelValue(value)}</Text></View>
+}
 function Detail({product,quantity,inCart,money,onAdd,onClose,mobile}:{product:Product;quantity:number;inCart:number;money:(n:number)=>string;onAdd:(n:number)=>void;onClose:()=>void;mobile:boolean}){
+ const info=productDetails(product),accessory=product.category==='accessories',sample=info.sampleData===true;
  const [n,setN]=useState(quantity);
- const [sections,setSections]=useState<Record<string,boolean>>({description:true,ingredients:true,nutrition:!mobile,specs:true,usage:false});
+ const [sections,setSections]=useState<Record<string,boolean>>({description:true,ingredients:true,nutrition:!mobile||sample,specs:true,usage:sample});
  const toggle=(key:string)=>setSections(prev=>({...prev,[key]:!prev[key]}));
- const info=productDetails(product),accessory=product.category==='accessories';
  const nutrition=info.nutrition??[{label:'Năng lượng'},{label:'Protein'},{label:'Carbohydrate'},{label:'Chất béo'}];
  const purchase=<View style={s.detailActions}><View style={s.quantity}>
   <Pressable accessibilityRole="button" accessibilityLabel="Giảm số lượng" accessibilityState={{disabled:n<=1}} disabled={n<=1} onPress={()=>setN(v=>Math.max(1,v-1))} style={[s.step,n<=1&&{opacity:.4}]}><Text style={s.stepText}>−</Text></Pressable><Text style={s.qty} accessibilityLabel={'Số lượng '+n}>{n}</Text><Pressable accessibilityRole="button" accessibilityLabel="Tăng số lượng" accessibilityState={{disabled:n>=99}} disabled={n>=99} onPress={()=>setN(v=>Math.min(99,v+1))} style={[s.step,n>=99&&{opacity:.4}]}><Text style={s.stepText}>+</Text></Pressable>
@@ -67,28 +70,30 @@ function Detail({product,quantity,inCart,money,onAdd,onClose,mobile}:{product:Pr
   <View style={s.gearIntro}><View style={{flex:1,minWidth:0,gap:4}}><Text style={s.gearKicker}>GEAR LAB / PRODUCT SPOTLIGHT</Text><Text style={s.gearCaption}>Hồ sơ trang bị · {categoryLabel(product.category)}</Text></View><SignatureGlyph kind="gear" size={44}/></View>
   <View style={[s.detailLayout,!mobile&&{flexDirection:'row',alignItems:'flex-start'}]}>
    <View style={[s.detailVisualColumn,!mobile&&{flex:.88}]}>
-    <View style={[s.detailArt,{height:mobile?205:310}]}><ComicBackdrop variant="product"/><SpiderWebAccent size={mobile?150:215} opacity={.38}/><ProductArt type={product.id} size={mobile?175:244}/><View style={s.artTag}><Text style={s.artTagText}>{categoryLabel(product.category)}</Text></View><View style={s.artCorner}><SignatureGlyph kind="gear" size={40}/></View><Text style={s.artCaption}>HÌNH MINH HỌA</Text></View>
+    <View style={[s.detailArt,{height:mobile?205:310}]}><ComicBackdrop variant="product"/><SpiderWebAccent size={mobile?150:215} opacity={.38}/><ProductArt type={product.id} size={mobile?175:244}/><View style={s.artTag}><Text style={s.artTagText}>{categoryLabel(product.category)}{sample?' · DEMO':''}</Text></View><View style={s.artCorner}><SignatureGlyph kind="gear" size={40}/></View><Text style={s.artCaption}>HÌNH MINH HỌA</Text></View>
     {!mobile&&<View style={s.detailInfo}><Text style={s.filterTitle}>Thông tin nhanh</Text><InfoLine label="Danh mục" value={categoryLabel(product.category)}/><InfoLine label="Quy cách" value={product.detail}/><InfoLine label="Trong giỏ của bạn" value={String(inCart)}/></View>}
    </View>
    <View style={[s.detailDataColumn,!mobile&&{flex:1.2}]}>
     <View style={s.detailNameBlock}><Text accessibilityRole="header" style={s.detailName}>{product.name}</Text><Text style={s.meta}>{product.detail}</Text><Text style={s.detailPrice}>{money(product.price)}</Text><View style={s.highlightRow}>{(info.highlights??[]).map(h=><View key={h} style={s.highlight}><Text style={s.highlightText}>{h}</Text></View>)}</View></View>
     {mobile&&<View style={s.mobileCartLine}><Text style={s.meta}>Trong giỏ của bạn</Text><Text style={s.infoValue}>{inCart}</Text></View>}
+    {sample&&<View style={[s.labelNote,s.sampleNote]}><Text style={s.sampleTitle}>DEMO · DỮ LIỆU MINH HỌA</Text><Text style={s.detailText}>Công thức, số liệu và cách dùng dưới đây là giả định để xem thử giao diện. Không phải nhãn thật và không dùng làm hướng dẫn mua hoặc sử dụng sản phẩm.</Text></View>}
     <DetailSection title="Mô tả sản phẩm" open={!!sections.description} onToggle={()=>toggle('description')}><Text style={s.detailText}>{info.description}</Text></DetailSection>
-    <View style={s.labelNote}><Text style={s.labelNoteTitle}>{info.labelSource?'Nguồn thông tin sản phẩm':'Thông tin nhãn chưa được xác minh'}</Text><Text style={s.meta}>{info.labelSource??'Danh mục minh họa. Các trường chưa có thông tin thật được đánh dấu Chưa cập nhật.'}</Text></View>
+    {!sample&&<View style={s.labelNote}><Text style={s.labelNoteTitle}>{info.labelSource?'Nguồn thông tin sản phẩm':'Thông tin nhãn chưa được xác minh'}</Text><Text style={s.meta}>{info.labelSource??'Danh mục minh họa. Các trường chưa có thông tin thật được đánh dấu Chưa cập nhật.'}</Text></View>}
     {accessory?<DetailSection title="Thông số và chất liệu" open={!!sections.specs} onToggle={()=>toggle('specs')}>{(info.specifications??[{label:'Dung tích'},{label:'Chất liệu'},{label:'Kích thước'}]).map(row=><InfoLine key={row.label} label={row.label} value={row.value}/>)}</DetailSection>:<>
      <DetailSection title="Thành phần" open={!!sections.ingredients} onToggle={()=>toggle('ingredients')}>
+      {sample&&<Text style={s.sampleCaption}>Danh sách nguyên liệu mẫu, chưa xác minh.</Text>}
       {info.ingredients?.length?info.ingredients.map((item,i)=><View key={i} style={s.ingredientRow}><View style={s.ingredientDot}/><Text style={s.detailText}>{item}</Text></View>):<><Text style={s.detailText}>Chưa cập nhật danh sách nguyên liệu trên nhãn.</Text><Text style={s.meta}>Thành phần và hàm lượng sẽ được bổ sung khi có nhãn thực tế.</Text></>}
      </DetailSection>
      <DetailSection title="Bảng dinh dưỡng" open={!!sections.nutrition} onToggle={()=>toggle('nutrition')}>
       <InfoLine label="Khẩu phần" value={info.servingSize}/>
       <View style={s.nutritionTable}><View style={s.nutritionHead}><Text style={s.nutritionLabel}>CHỈ TIÊU</Text><Text style={[s.nutritionLabel,{textAlign:'right'}]}>MỖI KHẨU PHẦN</Text></View>
        {nutrition.map(row=><View key={row.label} style={s.nutritionRow}><InfoLine label={row.label} value={row.value}/></View>)}
-      </View><Text style={s.meta}>{nutrition.some(row=>row.value?.trim())?'Những chỉ tiêu còn thiếu được ghi Chưa cập nhật.':'Các chỉ tiêu là mẫu trường thông tin; chưa có số liệu từ nhãn sản phẩm.'}</Text>
+      </View><Text style={sample?s.sampleCaption:s.meta}>{sample?'Số liệu dinh dưỡng mẫu, không phải nhãn sản phẩm thật.':nutrition.some(row=>row.value?.trim())?'Những chỉ tiêu còn thiếu được ghi Chưa cập nhật.':'Các chỉ tiêu là mẫu trường thông tin; chưa có số liệu từ nhãn sản phẩm.'}</Text>
      </DetailSection>
     </>}
     <DetailSection title={accessory?'Sử dụng và bảo quản':'Cách dùng, hương vị và cảnh báo'} open={!!sections.usage} onToggle={()=>toggle('usage')}>
-     {!accessory&&<InfoLine label="Hương vị" value={info.flavor}/>}<InfoLine label="Cách dùng" value={info.directions}/>{!accessory&&<InfoLine label="Cảnh báo dị ứng" value={info.allergens}/>}<InfoLine label="Bảo quản" value={info.storage}/>
-     <Text style={s.meta}>Thực hiện theo hướng dẫn trên nhãn hoặc tài liệu của nhà sản xuất khi có thông tin xác thực.</Text>
+     {!accessory&&<InfoLine label="Hương vị" value={info.flavor}/>}<DetailField label="Cách dùng" value={info.directions}/>{!accessory&&<DetailField label="Cảnh báo dị ứng" value={info.allergens}/>}<DetailField label="Bảo quản" value={info.storage}/>
+     <Text style={sample?s.sampleCaption:s.meta}>{sample?'Thông tin trên chỉ để minh họa bố cục. Với sản phẩm thật, cần xem nhãn thực tế.':'Thực hiện theo hướng dẫn trên nhãn hoặc tài liệu của nhà sản xuất khi có thông tin xác thực.'}</Text>
     </DetailSection>
     <Text style={s.meta}>Sản phẩm minh họa · chưa hỗ trợ thanh toán thật.</Text>
    </View>
@@ -132,7 +137,7 @@ export default function PerformanceStore({catalog,filters,onFilters,cart,onAdd,m
     {results.length===0?<View {...glass('panel')} style={s.empty}><View style={s.emptyIcon}><Icon name="search" size={29} color={C.redLight}/></View><Text style={s.emptyTitle}>{filters.category==='protein'&&!catalog.some(p=>p.category==='protein')?'Chưa có sản phẩm Protein':'Không tìm thấy sản phẩm'}</Text><Text style={s.emptyText}>{filters.category==='protein'&&!catalog.some(p=>p.category==='protein')?'Danh mục này dành cho sữa protein, đồ uống và thực phẩm giàu protein khác.':'Thử từ khóa hoặc khoảng giá khác.'}</Text><Action label="Xem tất cả sản phẩm" onPress={reset} primary/></View>:<View style={s.grid}>{results.map(p=><View key={p.id} {...motionCard('product',true)} style={[s.card,{width:cols===3?'32%':cols===2?'48%':'100%'},!desktop&&{padding:10,gap:9}]}>
      <EnergyPulse event={cartPulse?.target===p.id?cartPulse.event:undefined}/>
      <Pressable accessibilityRole="button" accessibilityLabel={'Xem chi tiết '+p.name} onPress={()=>setDetail(p)} style={({pressed})=>[s.productTap,pressed&&{opacity:.8}]}>
-      <View style={[s.art,{height:desktop?174:compact?156:124}]}><ComicBackdrop variant="product"/><ProductArt type={p.id} size={desktop?150:compact?132:108} motion/><View style={s.artTag}><Text style={s.artTagText}>{categoryLabel(p.category)}</Text></View></View>
+      <View style={[s.art,{height:desktop?174:compact?156:124}]}><ComicBackdrop variant="product"/><ProductArt type={p.id} size={desktop?150:compact?132:108} motion/><View style={s.artTag}><Text style={s.artTagText}>{categoryLabel(p.category)}{p.details?.sampleData?' · DEMO':''}</Text></View></View>
       <View style={s.productCopy}><Text style={[s.productName,!desktop&&{fontSize:15,lineHeight:20}]} numberOfLines={2}>{p.name}</Text><Text style={[s.productDetail,!desktop&&{fontSize:12,lineHeight:17}]} numberOfLines={2}>{p.detail}</Text></View>
      </Pressable>
      <View style={s.priceRow}><Text style={[s.price,!desktop&&{fontSize:16}]}>{money(p.price)}</Text>{(cart[p.id]??0)>0&&<Text style={s.inCart}>{cart[p.id]} trong giỏ</Text>}</View>
@@ -148,6 +153,7 @@ export default function PerformanceStore({catalog,filters,onFilters,cart,onAdd,m
 }
 
 const s=StyleSheet.create({
+ sampleNote:{borderColor:'#A44257',backgroundColor:'#331B27'},sampleTitle:{color:'#FF9DB2',fontSize:13,lineHeight:19,fontWeight:'900',letterSpacing:.4},sampleCaption:{color:'#FF9DB2',fontSize:12,lineHeight:18,fontWeight:'700'},detailField:{gap:4,borderTopWidth:1,borderTopColor:'#38323E',paddingTop:8},
  gearIntro:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:10,padding:10,borderWidth:1,borderColor:'#613749',backgroundColor:'#201720',borderRadius:12},
  gearKicker:{color:C.redLight,fontSize:11,lineHeight:16,fontWeight:'900',letterSpacing:.85},gearCaption:{color:C.muted,fontSize:13,lineHeight:19,fontWeight:'600'},
  detailLayout:{gap:16,minWidth:0},detailVisualColumn:{gap:12,minWidth:0},detailDataColumn:{gap:12,minWidth:0},detailNameBlock:{gap:7},mobileCartLine:{flexDirection:'row',alignItems:'center',gap:10,borderTopWidth:1,borderTopColor:'#3A333F',paddingTop:8},artCorner:{position:'absolute',right:8,bottom:7},artCaption:{position:'absolute',left:10,bottom:9,fontSize:10,color:C.dim,fontWeight:'800',letterSpacing:1},

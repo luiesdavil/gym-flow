@@ -25,9 +25,14 @@ assert.equal(activeFilterCount({...DEFAULT_FILTERS,query:'milk',category:'protei
 assert.equal(CATALOG.length,4);
 const whey=productDetails(CATALOG.find(x=>x.id==='whey'));
 assert(whey.description.includes('1 kg'));
-assert(!whey.ingredients?.length);
-assert(whey.nutrition.every(row=>row.value===undefined));
-assert(whey.nutrition.some(row=>row.label==='Protein'));
+assert.equal(whey.sampleData,true);
+assert(whey.ingredients.length>0);
+assert(whey.nutrition.every(row=>row.value));
+assert.equal(whey.nutrition.find(row=>row.label==='Protein').value,'24 g');
+assert(whey.directions.includes('mẫu trình bày'));
+assert.equal(whey.labelSource,undefined);
+for(const p of CATALOG.filter(x=>x.id!=='whey'))assert(!p.details?.sampleData);
+assert(productDetails(CATALOG.find(x=>x.id==='creatine')).nutrition.every(row=>row.value===undefined));
 const shaker=productDetails(CATALOG.find(x=>x.id==='shaker'));
 assert(!shaker.nutrition);
 assert.equal(shaker.specifications.find(row=>row.label==='Dung tích')?.value,'700 ml');

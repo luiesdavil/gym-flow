@@ -143,6 +143,12 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 - Nhật ký: header thống kê set, tải và PR ngày; nhóm theo bài tập, ghi riêng từng set bằng nút ✓, + Set sao chép set trước, xem/thu gọn chi tiết, sửa/xóa và biểu đồ tối đa 7 ngày ghi. Nhóm set giống nhau đã lưu từ phiên bản cũ vẫn giữ nguyên; không tự tách hoặc nhân bản dữ liệu.
 - PR mới chỉ báo khi có cải thiện thật; cùng mức tạ/reps không báo kỷ lục mới. Không đổi schema, Firebase hoặc dependencies. Kiểm thử: `npm run test:calendar`, `npm run test:log`.
 
+### V24 – Performance Store
+- Desktop: tìm kiếm, danh mục, bộ lọc khoảng giá/sắp xếp bên trái và lưới sản phẩm. Mobile: lưới hai cột (màn hình rất nhỏ một cột), bảng bộ lọc ở đáy có xem trước số kết quả.
+- Whey và Protein là hai danh mục riêng: whey bột ở Whey; Protein dành cho sữa, thức uống và thực phẩm giàu protein chưa có trong catalog. Giữ nguyên 4 sản phẩm, ID, giá demo và giỏ hàng cũ.
+- Tìm tiếng Việt có/không dấu, kết hợp danh mục và khoảng giá, sắp xếp giá/tên, xóa từng bộ lọc hoặc toàn bộ, kết quả trống có hướng dẫn. Chi tiết nhanh có số lượng, giá và thêm giỏ không rời trang.
+- Chưa có tồn kho, đánh giá hay thanh toán thật. Không đổi Firebase, dữ liệu người dùng hay dependencies. Kiểm thử: `npm run test:catalog`.
+
 ## Firebase Hosting (web độc lập)
 
 Bản web dùng Expo static export và Firebase Authentication/Firestore hiện có. Không cần quyền ChatGPT Sites.

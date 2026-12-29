@@ -5,7 +5,7 @@ import {CartIcon} from './Motion';
 
 export type Screen='dashboard'|'calendar'|'shop'|'profile';
 const tabs:{key:Screen;label:string}[]=[
- {key:'dashboard',label:'Tổng quan'},{key:'calendar',label:'Lịch tập'},
+ {key:'dashboard',label:'Tổng quan'},{key:'calendar',label:'Tập luyện'},
  {key:'shop',label:'Sản phẩm'},{key:'profile',label:'Hồ sơ'},
 ];
 type Props={screen:Screen;onNavigate:(screen:Screen)=>void};

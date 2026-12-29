@@ -30,3 +30,51 @@ const old=decodeSnapshot(JSON.stringify({plans:l.plans,profile,routines:[],cart:
 let writes=0;const store={getItem:async k=>k==='gymflow.firebase.project.userA'?JSON.stringify({...snap}):null,setItem:async()=>{writes++},removeItem:async()=>{writes++}};
 const b=await loadSnapshot(store,'gymflow.firebase.project.userB',profile,false);assert.deepEqual(b.plans,{});assert.equal(writes,0);
 console.log('PASS initial merge, no duplicate retry, independent updates, deletion, conflicts, canonical serialization, legacy preservation, UID separation.');
+
+// A transaction can return after a newer local edit. Hold conflicting values
+// at their real common ancestor, not at the newly acknowledged revision.
+const {rebaseAfterSync,requiresConflictChoice,comparisonBase}=await import('../cloud-model.ts');
+const row=(id,kg)=>({id,exercise:'Bench',sets:3,reps:8,kg});
+const journalData=(a,b,weekly='3')=>({...empty,profile:{...profile,weekly},journal:{[day]:[row('journal-a',a),row('journal-b',b)]}});
+const captured=journalData(50,30),server=journalData(60,30,'4');
+let finish;const awaiting=new Promise(resolve=>{finish=resolve});
+let latest=captured;
+const deferred=awaiting.then(serverBase=>rebaseAfterSync(captured,latest,serverBase,profile));
+// A save occurs after capture but before the other device's transaction returns.
+latest=journalData(55,35);finish({revision:7,data:server});
+const pending=await deferred;
+assert.equal(pending.data.journal[day][0].kg,55);
+assert.equal(pending.data.journal[day][1].kg,35);
+assert.equal(pending.data.profile.weekly,'4');
+assert.equal(pending.base.data.journal[day][0].kg,60);
+assert.equal(pending.base.revision,7);
+assert.deepEqual(pending.conflicts,['journal/'+day+'/journal-a']);
+assert.equal(requiresConflictChoice(pending.base),true);
+assert.equal(pending.base.comparison.journal[day][0].kg,50);
+assert.equal(pending.base.comparison.profile.weekly,'4');
+const persisted=decodeSnapshot(JSON.stringify({...pending.data,cart:{},cloudBase:pending.base}),profile);
+assert.equal(requiresConflictChoice(persisted.cloudBase),true);
+const afterReload=mergeCloud(comparisonBase(persisted.cloudBase),persisted,server,profile);
+assert.equal(afterReload.conflicts.length,1);
+assert.equal(afterReload.data.journal[day][0].kg,55);
+// Remote changes another field again while the user is deciding. It is not
+// treated as a conflict; only the original disputed row needs a choice.
+const newer={...server,profile:{...server.profile,weekly:'5'}};
+const left=mergeCloud(comparisonBase(persisted.cloudBase),persisted,newer,profile,'local');
+const right=mergeCloud(comparisonBase(persisted.cloudBase),persisted,newer,profile,'remote');
+assert.equal(left.conflicts.length,1);assert.equal(right.conflicts.length,1);
+assert.equal(left.data.journal[day][0].kg,55);assert.equal(right.data.journal[day][0].kg,60);
+assert.equal(left.data.journal[day][1].kg,35);assert.equal(right.data.journal[day][1].kg,35);
+assert.equal(left.data.profile.weekly,'5');assert.equal(right.data.profile.weekly,'5');
+const independentlyEdited=rebaseAfterSync(captured,journalData(50,35),{revision:7,data:server},profile);
+assert.equal(requiresConflictChoice(independentlyEdited.base),false);
+assert.equal(independentlyEdited.data.journal[day][0].kg,60);assert.equal(independentlyEdited.data.journal[day][1].kg,35);
+const deleted=rebaseAfterSync(captured,{...captured,journal:{[day]:[row('journal-b',30)]}},{revision:7,data:server},profile);
+assert.equal(requiresConflictChoice(deleted.base),true);assert.equal(deleted.data.journal[day].some(r=>r.id==='journal-a'),false);
+assert.equal(mergeCloud(comparisonBase(deleted.base),deleted.data,server,profile,'remote').data.journal[day].find(r=>r.id==='journal-a').kg,60);
+const scoped={getItem:async key=>key==='gymflow.firebase.project.userA'?JSON.stringify({...pending.data,cart:{},cloudBase:pending.base}):null,setItem:async()=>{throw Error('unexpected write')},removeItem:async()=>{throw Error('unexpected delete')}};
+const sameAccount=await loadSnapshot(scoped,'gymflow.firebase.project.userA',profile,false);
+const switched=await loadSnapshot(scoped,'gymflow.firebase.project.userB',profile,false);
+assert.equal(requiresConflictChoice(sameAccount.cloudBase),true);assert.equal(requiresConflictChoice(switched.cloudBase),false);
+assert.deepEqual(switched.journal,{});
+console.log('PASS in-flight same-row conflict persists with server revision, both resolution choices, independent changes, deletion and UID isolation.');

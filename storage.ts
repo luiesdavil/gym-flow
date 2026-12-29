@@ -17,7 +17,7 @@ export function decodeSnapshot(raw:string|null,defaults:Profile):Snapshot{
  let parsedBase:CloudBase|null=null;
  if(cloudBase!==undefined&&cloudBase!==null){
   if(!object(cloudBase)||!Number.isSafeInteger(cloudBase.revision)||cloudBase.revision<1||!object(cloudBase.data))throw Error('Invalid cloud sync base');
-  parsedBase={revision:cloudBase.revision,data:decodeCloud(cloudBase.data,defaults)};
+  parsedBase={revision:cloudBase.revision,data:decodeCloud(cloudBase.data,defaults),...(cloudBase.comparison!==undefined?{comparison:decodeCloud(cloudBase.comparison,defaults)}:{})};
  }
  return {plans,cart,profile:{...defaults,...profile},routines,journal:parsedJournal,cloudBase:parsedBase};
 }

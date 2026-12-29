@@ -2,7 +2,7 @@ import {getFirestore,connectFirestoreEmulator,doc,onSnapshot,runTransaction,type
 import {requireAuth} from './firebase-auth';
 import {authEmulatorUrl} from './firebase-config';
 import {decodeCloud,type Profile} from './storage';
-import {cloudEqual,encodedCloud,mergeCloud,type CloudData,type CloudBase,type Preference} from './cloud-model';
+import {cloudEqual,encodedCloud,mergeCloud,comparisonBase,requiresConflictChoice,type CloudData,type CloudBase,type Preference} from './cloud-model';
 
 let db:Firestore|undefined;
 function database(uid:string){
@@ -18,6 +18,8 @@ function readCloud(raw:unknown,defaults:Profile):CloudBase{
 export type SyncResult={kind:'synced';base:CloudBase;data:CloudData}|{kind:'conflict';conflicts:string[]};
 export async function synchronize(uid:string,local:CloudData,base:CloudBase|null,defaults:Profile,preference?:Preference):Promise<SyncResult>{
  const firestore=database(uid),ref=doc(firestore,'gymflowUsers',uid);
+ // A durable conflict hold cannot be cleared by an automatic retry.
+ if(requiresConflictChoice(base)&&!preference)return {kind:'conflict',conflicts:[]};
  return runTransaction(firestore,async tx=>{
   if(requireAuth().currentUser?.uid!==uid)throw Error('gymflow/account-changed');
   const snapshot=await tx.get(ref);
@@ -31,7 +33,7 @@ export async function synchronize(uid:string,local:CloudData,base:CloudBase|null
   }
   const remote=readCloud(snapshot.data(),defaults);
   if(base&&remote.revision<base.revision)throw Error('gymflow/cloud-reset');
-  const merged=mergeCloud(base?.data??null,local,remote.data,defaults,preference);
+  const merged=mergeCloud(comparisonBase(base),local,remote.data,defaults,preference);
   if(merged.conflicts.length&&!preference)return {kind:'conflict',conflicts:merged.conflicts};
   if(cloudEqual(merged.data,remote.data))return {kind:'synced',base:remote,data:merged.data};
   const next={revision:remote.revision+1,data:merged.data};tx.set(ref,{schema:1,revision:next.revision,payload:encodedCloud(next.data)});

@@ -124,3 +124,7 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 - Bản cục bộ được giữ khi mất mạng. Đồng bộ hợp nhất ba chiều theo ID, không nhân đôi khi thử lại; nếu cùng mục bị sửa khác nhau, người dùng chọn bản ưu tiên, không tự ghi đè. Có nút Đồng bộ ngay, trạng thái và thử lại.
 - Firestore Standard dùng project GymFlow, database mặc định ở Singapore (asia-southeast1), Spark miễn phí, rules owner-only; không cho query/list collection. Mỗi UID có một tài liệu snapshot phiên bản, giới hạn 850 KB JSON; khi vượt giới hạn vẫn giữ bản thiết bị và báo lỗi. Không lưu mật khẩu, email, giỏ hàng hay dữ liệu tài khoản khách vào Firestore. Chưa hỗ trợ thanh toán thật.
 - Chạy `npm run test:journal`, `npm run test:sync`, `npm run test:planner` và `npm run typecheck`. Triển khai Rules trong project đúng đích: `firebase deploy --only firestore:rules --project gymflow-d6737`. Dùng Auth + Firestore emulator với project demo và biến môi trường Auth emulator đã có.
+
+### V21 – Bảo vệ xung đột đồng bộ
+- Nếu sửa cùng một mục trên hai thiết bị đúng lúc Firestore trả kết quả, giữ cả bản cục bộ và bản máy chủ. Dừng ghi tự động cho tới khi chọn bản ưu tiên.
+- Lưu ngữ cảnh xung đột theo UID qua lần tải lại; các thay đổi ở mục khác vẫn được hợp nhất, không ảnh hưởng tài khoản khác. Không thay đổi cấu hình/rules Firebase.

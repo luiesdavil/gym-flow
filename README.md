@@ -112,3 +112,8 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 - Glassmorphism bằng gradient/border/shadow nhẹ, chỉ giữ blur nhỏ trên navbar desktop; tránh blur động khi cuộn.
 - Memo hóa họa tiết tĩnh, chỉ dựng calendar khi vào lịch tập, chỉ tính preview modal khi mở. Reveal nhẹ hơn.
 - Cache riêng tư các tài nguyên có hash (không cache API/hồ sơ); giảm thời gian chờ splash tối thiểu web từ 700ms xuống 250ms, vẫn đợi xác thực/dữ liệu.
+
+### V18 – Spider-Verse Floating Dock
+- Desktop: ba cụm capsule nổi (logo, điều hướng chính, giỏ hàng và avatar), viền Crimson với active pill chạy giữa 4 tab.
+- Mobile: dock nổi gọn ở đáy, icon và nhãn luôn hiện, nút giỏ hàng vẫn trên header; chừa khoảng an toàn bên dưới.
+- Một lớp indicator chuyển động bằng CSS transform (Web) và native driver (Expo), tôn trọng reduced motion; không blur động hoặc thư viện mới.

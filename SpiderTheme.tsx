@@ -60,8 +60,16 @@ export const TechStyles=React.memo(function TechStyles(){
  [data-gf-glass=control]{box-shadow:inset 0 1px 0 rgba(255,255,255,.08);background-image:linear-gradient(140deg,rgba(255,255,255,.075),transparent);}
  [data-gf-glass=modal]{background-color:rgba(17,18,25,.97)!important;background-image:linear-gradient(135deg,rgba(255,255,255,.055),rgba(12,12,17,.2));box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 25px 75px rgba(0,0,0,.65);}
  [role=button],button,[role=tab]{transition:opacity 120ms ease;}
- [data-gf-nav-tab=active]{box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 0 18px rgba(239,35,71,.08);background-image:linear-gradient(135deg,rgba(239,35,71,.14),rgba(255,255,255,.025));}
- @media(hover:hover){[data-gf-nav-tab=idle]:hover{background-color:rgba(255,255,255,.055)}}
+ /* Floating Dock: static gradient surfaces and a single moving selection. */
+ [data-gf-dock],[data-gf-dock-island]{background-image:linear-gradient(155deg,rgba(255,255,255,.065),transparent 52%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 5px 16px rgba(0,0,0,.24);}
+ [data-gf-dock-fill]{background-image:linear-gradient(145deg,#951F3D,#5A162B 60%,#351320);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 10px rgba(222,32,67,.13);}
+ [data-gf-dock-selection]{transition:transform 220ms cubic-bezier(.22,.61,.36,1);}
+ [data-gf-dock-selection="0"]{transform:translateX(0);}
+ [data-gf-dock-selection="1"]{transform:translateX(100%);}
+ [data-gf-dock-selection="2"]{transform:translateX(200%);}
+ [data-gf-dock-selection="3"]{transform:translateX(300%);}
+ @media(hover:hover){[data-gf-dock-tab=idle]:hover{background-color:rgba(255,255,255,.045)}}
+ @media(prefers-reduced-motion:reduce){[data-gf-dock-selection]{transition:none!important}}
  @keyframes gfCartDrawer{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
  @keyframes gfCartSheet{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
  [data-gf-cart-panel=drawer]{animation:gfCartDrawer 220ms cubic-bezier(.22,.61,.36,1)}

@@ -35,6 +35,7 @@
     "test:calendar": "node scripts/test-calendar.mjs",
     "test:log": "node scripts/test-log.mjs",
     "test:catalog": "node scripts/test-catalog.mjs",
+    "test:hosting": "node scripts/test-hosting.mjs",
     "build:firebase": "expo export -p web && node scripts/prepare-web.mjs"
   },
   "private": true

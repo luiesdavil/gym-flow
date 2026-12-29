@@ -164,6 +164,10 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 - Whey Protein có dữ liệu demo đầy đủ để xem thử mô tả, thành phần, khẩu phần/bảng dinh dưỡng, hương vị, cách dùng, cảnh báo và bảo quản. Nhãn DEMO và chú thích rõ tại card, thông tin chi tiết và bảng số liệu; không phải công thức hoặc hướng dẫn sản phẩm thật.
 - Chỉ điền dữ liệu mẫu cho một sản phẩm. Các sản phẩm còn lại vẫn giữ trường chưa cập nhật, giá/ID/giỏ hàng và Firebase không thay đổi.
 
+### V27.1 – Sửa cache sau deploy
+- Đặt Cache-Control không lưu HTML trên cả URL trang chính `/` và `/index.html`. Tài nguyên Expo có tên hash vẫn cache dài hạn. Không xóa dữ liệu trình duyệt.
+- Sau mỗi deploy kiểm tra header URL thật và bundle mới. Nếu tab đã mở từ trước, người dùng cần tải lại một lần; không tự reload để tránh mất bản nháp đang nhập. Kiểm thử: `npm run test:hosting`.
+
 ## Firebase Hosting (web độc lập)
 
 Bản web dùng Expo static export và Firebase Authentication/Firestore hiện có. Không cần quyền ChatGPT Sites.

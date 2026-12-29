@@ -32,6 +32,8 @@
     "test:journal": "node scripts/test-journal.mjs",
     "test:sync": "node scripts/test-sync.mjs",
     "test:training": "node scripts/test-training.mjs",
+    "test:calendar": "node scripts/test-calendar.mjs",
+    "test:log": "node scripts/test-log.mjs",
     "build:firebase": "expo export -p web && node scripts/prepare-web.mjs"
   },
   "private": true

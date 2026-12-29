@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {localDay,calendarSelection,visibleDay,nextDayCheckDelay} from '../calendar-time.ts';
+const before=new Date(2026,11,31,23,59,59,900);
+const after=new Date(2027,0,1,0,0,0,100);
+assert.equal(localDay(before),'2026-12-31');
+assert.equal(localDay(after),'2027-01-01');
+assert.equal(visibleDay(localDay(before),null),'2026-12-31');
+assert.equal(visibleDay(localDay(after),null),'2027-01-01');
+const pinned=calendarSelection('2026-12-29',localDay(before));
+assert.equal(visibleDay(localDay(after),pinned),'2026-12-29');
+assert.equal(calendarSelection('2027-01-01',localDay(after)),null);
+assert.equal(visibleDay(localDay(after),calendarSelection('2027-01-02',localDay(after))),'2027-01-02');
+assert.equal(nextDayCheckDelay(before),150);
+assert.equal(nextDayCheckDelay(after),60_000);
+assert.equal(nextDayCheckDelay(new Date(2026,11,31,23,59,59,999)),51);
+assert.equal(localDay(new Date(2027,0,1,0,0,1)),'2027-01-01');
+assert.equal(localDay(new Date(2026,11,31,12)), '2026-12-31');
+console.log('PASS real-time calendar: local day rollover, pinned dates, resume follow, bounded clock checks.');

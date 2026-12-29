@@ -137,6 +137,12 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 - Không đổi schema, logic đồng bộ, Firebase hoặc dependencies. Kiểm tra thêm `npm run test:training`.
 
 
+### V23 – Lịch thời gian thực và Workout Log Pro
+- Mặc định mở Tập luyện ở ngày hiện tại theo múi giờ thiết bị; tự chuyển ngày và kỳ lịch tại nửa đêm hoặc khi quay lại app/tab, kiểm tra thay đổi giờ/múi giờ mỗi phút.
+- Chọn ngày khác sẽ giữ nguyên ngày đang xem (kể cả qua nửa đêm); nút Hôm nay quay lại chế độ tự cập nhật. Bản nháp và dữ liệu vẫn theo khóa ngày cũ.
+- Nhật ký: header thống kê set, tải và PR ngày; nhóm theo bài tập, ghi riêng từng set bằng nút ✓, + Set sao chép set trước, xem/thu gọn chi tiết, sửa/xóa và biểu đồ tối đa 7 ngày ghi. Nhóm set giống nhau đã lưu từ phiên bản cũ vẫn giữ nguyên; không tự tách hoặc nhân bản dữ liệu.
+- PR mới chỉ báo khi có cải thiện thật; cùng mức tạ/reps không báo kỷ lục mới. Không đổi schema, Firebase hoặc dependencies. Kiểm thử: `npm run test:calendar`, `npm run test:log`.
+
 ## Firebase Hosting (web độc lập)
 
 Bản web dùng Expo static export và Firebase Authentication/Firestore hiện có. Không cần quyền ChatGPT Sites.

@@ -135,3 +135,18 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 - Desktop bố cục hai cột; mobile một cột, giữ đồng hồ nghỉ, editor, lịch sử và PR. Bản nháp nhật ký giữ khi đổi ngày trong cùng tài khoản và đặt lại khi đổi tài khoản hoặc rời tab.
 - Biểu đồ 7 ngày dùng số set đã ghi thực tế, có số liệu và chọn ngày; tổng tải = set × reps × kg, không tính kế hoạch chưa ghi.
 - Không đổi schema, logic đồng bộ, Firebase hoặc dependencies. Kiểm tra thêm `npm run test:training`.
+
+
+## Firebase Hosting (web độc lập)
+
+Bản web dùng Expo static export và Firebase Authentication/Firestore hiện có. Không cần quyền ChatGPT Sites.
+
+```bash
+npm ci
+npm run typecheck
+npm run build:firebase
+firebase login
+firebase deploy --only hosting --project gymflow-d6737
+```
+
+Dùng Firebase CLI (`npm install -g firebase-tools`) và tài khoản Google có quyền Hosting trên project. `--only hosting` không ghi đè Firestore Rules hay cấu hình Authentication. URL dự kiến: `https://gymflow-d6737.web.app` (chỉ dùng sau khi deploy thành công). Bản web có thể mở công khai; dữ liệu Firebase riêng của mỗi tài khoản vẫn được bảo vệ bằng rules theo UID. Đăng nhập lại bằng chính tài khoản GymFlow cũ để truy cập lịch tập/nhật ký đã đồng bộ. Giỏ hàng, dữ liệu khách và dữ liệu chưa đồng bộ là dữ liệu trình duyệt cục bộ, không tự chuyển sang domain mới.

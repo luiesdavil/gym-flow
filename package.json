@@ -31,7 +31,8 @@
     "test:planner": "node scripts/test-planner.mjs",
     "test:journal": "node scripts/test-journal.mjs",
     "test:sync": "node scripts/test-sync.mjs",
-    "test:training": "node scripts/test-training.mjs"
+    "test:training": "node scripts/test-training.mjs",
+    "build:firebase": "expo export -p web && node scripts/prepare-web.mjs"
   },
   "private": true
 }

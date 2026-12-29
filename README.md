@@ -155,6 +155,11 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 - Thanh tiến độ/biểu đồ chuyển động bằng scale transform; vòng SVG hiển thị ngay giá trị mới để tránh tô lại từng khung hình; không thay đổi giá trị thật. Hiệu ứng ngắn hơn trên thiết bị cảm ứng, tôn trọng prefers-reduced-motion.
 - Không thêm dependency, particle, video hay blur động. Native giữ hành vi sẵn có; không đổi dữ liệu/Firebase.
 
+### V26 – Spider-Verse Performance OS / Gear Lab
+- Mỗi màn hình có huy hiệu và họa tiết vector riêng: Spider HQ, Hero Training, Gear Lab, Identity File. Hồ sơ hiển thị mục tiêu, kinh nghiệm và tần suất từ dữ liệu đã lưu; Spider-Sense dùng xung ngắn V25, không loop mới.
+- Chi tiết sản phẩm: desktop hai cột, mobile sheet gần toàn màn hình; hình minh họa, mô tả, quy cách, thành phần, bảng dinh dưỡng theo khẩu phần (nếu có), hương vị, cách dùng, dị ứng và bảo quản. Các mục thu gọn; thanh số lượng và tổng giá cố định.
+- Phụ kiện dùng thông số dung tích/chất liệu thay cho dinh dưỡng. Trường chưa có nhãn thật hiển thị Chưa cập nhật, không gán số 0, không giả định nguyên liệu, công dụng hoặc chứng nhận. Mô hình catalog hỗ trợ nhập thông tin xác minh sau. Giữ nguyên ID, giá, giỏ hàng và Firebase.
+
 ## Firebase Hosting (web độc lập)
 
 Bản web dùng Expo static export và Firebase Authentication/Firestore hiện có. Không cần quyền ChatGPT Sites.

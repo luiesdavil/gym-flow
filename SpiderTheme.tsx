@@ -104,6 +104,7 @@ export const TechStyles=React.memo(function TechStyles(){
  [data-gf-meter=y]{transform-origin:center bottom}
  @keyframes gfEnergyPulse{0%{opacity:.8;transform:scale(.985)}60%{opacity:.38}100%{opacity:0;transform:scale(1.025)}}
  [data-gf-energy-pulse]{position:absolute;inset:0;display:block;border-radius:inherit;border:2px solid #FF6D87;box-sizing:border-box;background:linear-gradient(120deg,rgba(239,35,71,.17),transparent 67%);box-shadow:inset 0 0 12px rgba(239,35,71,.26);opacity:0;pointer-events:none;z-index:4;animation:gfEnergyPulse 330ms ease-out 1 both}
+ [data-gf-energy-pulse=sense]::after,[data-gf-energy-pulse=pr]::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 64'%3E%3Cpath d='M5 4L17 20L4 19L13 31L3 36L17 47L6 60M155 4L143 20L156 19L147 31L157 36L143 47L154 60' fill='none' stroke='%23FF96AB' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:100% 100%;pointer-events:none;opacity:.78}
  [data-gf-energy-pulse=pr]{border-color:#FFA4B6;background:radial-gradient(ellipse at 18% 40%,rgba(239,35,71,.28),transparent 70%);animation-duration:460ms}
  @media(pointer:coarse){[data-gf-energy-pulse]{animation-duration:250ms}[data-gf-energy-pulse=pr]{animation-duration:330ms}[data-gf-meter]{transition-duration:160ms}}
  @media(prefers-reduced-motion:reduce){

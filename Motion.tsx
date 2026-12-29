@@ -44,12 +44,12 @@ export function useActionPulse<T>(){
  return [pulse,play] as const;
 }
 // Expire only this small overlay, not the entire screen; expired signals cannot replay on remount.
-function PulseLayer({event,kind}:{event:PulseEvent;kind:'normal'|'pr'}){
+function PulseLayer({event,kind}:{event:PulseEvent;kind:'normal'|'sense'|'pr'}){
  const [active,setActive]=useState(true);
  useEffect(()=>{const timer=setTimeout(()=>setActive(false),Math.max(0,event.expires-performance.now()));return()=>clearTimeout(timer)},[event]);
  return active?React.createElement('span',{'aria-hidden':true,'data-gf-energy-pulse':kind}):null;
 }
-export function EnergyPulse({event,kind='normal'}:{event?:PulseEvent;kind?:'normal'|'pr'}){
+export function EnergyPulse({event,kind='normal'}:{event?:PulseEvent;kind?:'normal'|'sense'|'pr'}){
  if(Platform.OS!=='web'||!event||performance.now()>=event.expires)return null;
  return <PulseLayer key={event.id} event={event} kind={kind}/>;
 }

@@ -5,6 +5,7 @@ import {ComicBackdrop,SPIDER as C,glass} from './SpiderTheme';
 import {workoutProgress,weeklyTraining,workoutTotals} from './training-insights';
 import type {Journal,JournalEntry} from './journal';
 import {MotionFill} from './Motion';
+import {SpiderWebAccent} from './SpiderIdentity';
 
 const number=(value:number)=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(value);
 const dayShort=['T2','T3','T4','T5','T6','T7','CN'];
@@ -23,7 +24,7 @@ export function TrainingHero({dayLabel,isToday,done,total,rows,nextExercise,onSt
  const stats=workoutTotals(rows),percent=workoutProgress(done,total);
  const {width}=useWindowDimensions(),compact=width<380,wide=width>=900;
  return <View {...glass('hero')} style={[h.hero,compact&&{padding:16}]}>
-  <ComicBackdrop variant="hero"/>
+  <ComicBackdrop variant="hero"/><SpiderWebAccent size={180} opacity={.22}/>
   <View style={h.top}>
    <View style={h.heroCopy}>
     <View style={h.badge}><View style={h.signal}/><Text style={h.badgeText}>{isToday?'HÔM NAY':'NGÀY ĐÃ CHỌN'}</Text></View>

@@ -8,12 +8,18 @@ export const CATEGORIES=[
 ] as const;
 export type Category=typeof CATEGORIES[number]['id'];
 export type ProductCategory=Exclude<Category,'all'>;
-export type Product={id:string;name:string;detail:string;price:number;category:ProductCategory;tag:string};
+export type LabelField={label:string;value?:string};
+export type ProductDetails={
+ description:string;highlights?:string[];ingredients?:string[];servingSize?:string;nutrition?:LabelField[];
+ flavor?:string;directions?:string;allergens?:string;storage?:string;specifications?:LabelField[];
+ labelSource?:string;
+};
+export type Product={id:string;name:string;detail:string;price:number;category:ProductCategory;tag:string;details?:ProductDetails};
 export const CATALOG:Product[]=[
- {id:'whey',name:'Whey Protein',detail:'Bột protein · 1 kg',price:790000,category:'whey',tag:'WHEY'},
- {id:'creatine',name:'Creatine Monohydrate',detail:'Bột creatine · 300 g',price:390000,category:'creatine',tag:'CREATINE'},
- {id:'electro',name:'Electrolyte Mix',detail:'Điện giải · 20 gói',price:260000,category:'electrolyte',tag:'HYDRATION'},
- {id:'shaker',name:'GymFlow Shaker',detail:'Bình lắc · 700 ml',price:149000,category:'accessories',tag:'GEAR'}
+ {id:'whey',name:'Whey Protein',detail:'Bột protein · 1 kg',price:790000,category:'whey',tag:'WHEY',details:{description:'Whey Protein dạng bột thuộc danh mục Whey của GymFlow, quy cách minh họa 1 kg. Thông tin về công thức, hương vị và khẩu phần sẽ được bổ sung từ nhãn sản phẩm thực tế.',highlights:['Dạng bột','Quy cách 1 kg'],nutrition:[{label:'Năng lượng'},{label:'Protein'},{label:'Carbohydrate'},{label:'Chất béo'},{label:'Đường'}]}},
+ {id:'creatine',name:'Creatine Monohydrate',detail:'Bột creatine · 300 g',price:390000,category:'creatine',tag:'CREATINE',details:{description:'Creatine Monohydrate dạng bột, quy cách minh họa 300 g. Hàm lượng, độ tinh khiết và các nguyên liệu khác chưa có nhãn để xác nhận.',highlights:['Dạng bột','Quy cách 300 g'],nutrition:[{label:'Creatine monohydrate / khẩu phần'},{label:'Năng lượng (nếu ghi trên nhãn)'}]}},
+ {id:'electro',name:'Electrolyte Mix',detail:'Điện giải · 20 gói',price:260000,category:'electrolyte',tag:'HYDRATION',details:{description:'Hỗn hợp điện giải đóng gói trong danh mục minh họa của GymFlow, quy cách 20 gói. Thành phần và hàm lượng khoáng chất cần đối chiếu với nhãn thực tế.',highlights:['Dạng gói','Quy cách 20 gói'],nutrition:[{label:'Natri'},{label:'Kali'},{label:'Magie'},{label:'Đường'},{label:'Năng lượng'}]}},
+ {id:'shaker',name:'GymFlow Shaker',detail:'Bình lắc · 700 ml',price:149000,category:'accessories',tag:'GEAR',details:{description:'Bình lắc GymFlow với dung tích minh họa 700 ml, dành cho việc pha và mang theo đồ uống. Hình ảnh là thiết kế mô phỏng, chưa có thông số vật liệu từ nhà sản xuất.',highlights:['Bình lắc','Dung tích 700 ml'],specifications:[{label:'Dung tích',value:'700 ml'},{label:'Chất liệu'},{label:'Kích thước'},{label:'Phụ kiện đi kèm'}]}}
 ];
 // Protein is independent from Whey and reserved for non-whey products, including protein drinks.
 export const PRICE_RANGES=[
@@ -47,3 +53,6 @@ export function filterProducts(catalog:readonly Product[],filters:StoreFilters):
  return results;
 }
 export function activeFilterCount(filters:StoreFilters){return Number(!!filters.query.trim())+Number(filters.category!=='all')+Number(filters.price!=='all')+Number(filters.sort!=='default')}
+
+export const productDetails=(product:Product):ProductDetails=>product.details??{description:product.name+' · '+product.detail};
+export const labelValue=(value?:string)=>value?.trim()||'Chưa cập nhật';

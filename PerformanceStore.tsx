@@ -3,8 +3,9 @@ import {Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimen
 import Svg,{Circle,Path} from 'react-native-svg';
 import {SPIDER as C,ComicBackdrop,glass} from './SpiderTheme';
 import {ProductArt} from './ProductArt';
+import {SignatureGlyph,SpiderWebAccent} from './SpiderIdentity';
 import {CartIcon,motionCard,useActionPulse,EnergyPulse} from './Motion';
-import {CATEGORIES,PRICE_RANGES,SORTS,DEFAULT_FILTERS,activeFilterCount,categoryLabel,filterProducts,type Product,type StoreFilters} from './product-catalog';
+import {CATEGORIES,PRICE_RANGES,SORTS,DEFAULT_FILTERS,activeFilterCount,categoryLabel,filterProducts,productDetails,labelValue,type Product,type StoreFilters} from './product-catalog';
 
 type Props={catalog:readonly Product[];filters:StoreFilters;onFilters:(next:StoreFilters)=>void;cart:Record<string,number>;onAdd:(id:string,quantity:number)=>void;money:(n:number)=>string};
 function Icon({name,size=20,color=C.muted}:{name:'search'|'filter'|'close'|'arrow'|'check';size?:number;color?:string}){
@@ -28,12 +29,12 @@ function FilterControls({filters,change,catalog,showCategories=false}:{filters:S
  <View style={s.divider}/><Text style={s.filterTitle}>Sắp xếp</Text><View accessibilityRole="radiogroup" style={s.options}>{SORTS.map(o=><Option key={o.id} label={o.label} selected={filters.sort===o.id} onPress={()=>change({...filters,sort:o.id})}/>)}</View>
  </View>
 }
-function StoreModal({visible,onClose,title,children,footer,mobile,maxWidth=520}:{visible:boolean;onClose:()=>void;title:string;children:React.ReactNode;footer?:React.ReactNode;mobile:boolean;maxWidth?:number}){
- const {height}=useWindowDimensions();
+function StoreModal({visible,onClose,title,children,footer,mobile,maxWidth=520,immersive=false}:{visible:boolean;onClose:()=>void;title:string;children:React.ReactNode;footer?:React.ReactNode;mobile:boolean;maxWidth?:number;immersive?:boolean}){
+ const {height,width}=useWindowDimensions();
  return <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent accessibilityViewIsModal>
   <View style={[s.overlay,mobile&&s.overlayMobile]}>
    <Pressable accessibilityRole="button" accessibilityLabel={'Đóng '+title} onPress={onClose} style={StyleSheet.absoluteFill}/>
-   <View {...glass('modal')} style={[s.modal,{width:mobile?'100%':maxWidth,maxHeight:Math.max(160,height*(mobile ? .92 : .88))},mobile&&s.mobileSheet]}>
+   <View {...glass('modal')} style={[s.modal,{width:mobile?'100%':Math.min(maxWidth,width-26),maxHeight:Math.max(160,height*(immersive?(mobile ? .96 : .91):(mobile ? .92 : .88)))},mobile&&s.mobileSheet]}>
     {mobile&&<View style={s.handle}/>}
     <View style={s.modalHead}><Text style={s.modalTitle}>{title}</Text><Pressable accessibilityRole="button" accessibilityLabel="Đóng" onPress={onClose} style={s.iconButton}><Icon name="close" color={C.white}/></Pressable></View>
     <ScrollView style={s.modalScroll} contentContainerStyle={s.modalContent} keyboardShouldPersistTaps="handled">{children}</ScrollView>
@@ -42,16 +43,56 @@ function StoreModal({visible,onClose,title,children,footer,mobile,maxWidth=520}:
   </View>
  </Modal>
 }
-function Detail({product,quantity,inCart,money,onAdd,onClose,mobile}:{product:Product|null;quantity:number;inCart:number;money:(n:number)=>string;onAdd:(n:number)=>void;onClose:()=>void;mobile:boolean}){
+function DetailSection({title,open,onToggle,children}:{title:string;open:boolean;onToggle:()=>void;children:React.ReactNode}){
+ return <View style={s.detailSection}>
+  <Pressable accessibilityRole="button" accessibilityLabel={title} aria-expanded={open} accessibilityState={{expanded:open}} onPress={onToggle} style={({pressed})=>[s.detailSectionHead,pressed&&{opacity:.74}]}>
+   <View style={s.sectionMarker}/><Text style={s.sectionTitle}>{title}</Text><View style={{transform:[{rotate:open?'90deg':'0deg'}]}}><Icon name="arrow" color={C.redLight} size={19}/></View>
+  </Pressable>
+  {open&&<View style={s.detailSectionBody}>{children}</View>}
+ </View>
+}
+function InfoLine({label,value}:{label:string;value?:string}){
+ return <View style={s.infoLine}><Text style={[s.meta,{flex:1,minWidth:0}]}>{label}</Text><Text style={[s.infoValue,!value?.trim()&&s.unverifiedValue]}>{labelValue(value)}</Text></View>
+}
+function Detail({product,quantity,inCart,money,onAdd,onClose,mobile}:{product:Product;quantity:number;inCart:number;money:(n:number)=>string;onAdd:(n:number)=>void;onClose:()=>void;mobile:boolean}){
  const [n,setN]=useState(quantity);
- if(!product)return null;
- return <StoreModal visible onClose={onClose} title="Chi tiết sản phẩm" mobile={mobile} maxWidth={510} footer={<View style={s.detailActions}><View style={s.quantity}>
+ const [sections,setSections]=useState<Record<string,boolean>>({description:true,ingredients:true,nutrition:!mobile,specs:true,usage:false});
+ const toggle=(key:string)=>setSections(prev=>({...prev,[key]:!prev[key]}));
+ const info=productDetails(product),accessory=product.category==='accessories';
+ const nutrition=info.nutrition??[{label:'Năng lượng'},{label:'Protein'},{label:'Carbohydrate'},{label:'Chất béo'}];
+ const purchase=<View style={s.detailActions}><View style={s.quantity}>
   <Pressable accessibilityRole="button" accessibilityLabel="Giảm số lượng" accessibilityState={{disabled:n<=1}} disabled={n<=1} onPress={()=>setN(v=>Math.max(1,v-1))} style={[s.step,n<=1&&{opacity:.4}]}><Text style={s.stepText}>−</Text></Pressable><Text style={s.qty} accessibilityLabel={'Số lượng '+n}>{n}</Text><Pressable accessibilityRole="button" accessibilityLabel="Tăng số lượng" accessibilityState={{disabled:n>=99}} disabled={n>=99} onPress={()=>setN(v=>Math.min(99,v+1))} style={[s.step,n>=99&&{opacity:.4}]}><Text style={s.stepText}>+</Text></Pressable>
- </View><Pressable accessibilityRole="button" accessibilityLabel={'Thêm '+n+' '+product.name+' vào giỏ'} onPress={()=>{onAdd(n);onClose()}} style={({pressed})=>[s.button,s.primary,{flex:1},pressed&&{opacity:.75}]}><Text style={s.addText}>Thêm vào giỏ · {money(product.price*n)}</Text></Pressable></View>}>
- <View style={s.detailArt}><ComicBackdrop variant="product"/><ProductArt type={product.id} size={188}/><View style={s.artTag}><Text style={s.artTagText}>{categoryLabel(product.category)}</Text></View></View>
- <Text style={s.detailName}>{product.name}</Text><Text style={s.meta}>{product.detail}</Text><Text style={s.detailPrice}>{money(product.price)}</Text>
- <View style={s.detailInfo}><Text style={s.filterTitle}>Thông tin sản phẩm</Text><View style={s.infoLine}><Text style={s.meta}>Danh mục</Text><Text style={s.infoValue}>{categoryLabel(product.category)}</Text></View><View style={s.infoLine}><Text style={s.meta}>Quy cách</Text><Text style={s.infoValue}>{product.detail}</Text></View><View style={s.infoLine}><Text style={s.meta}>Trong giỏ của bạn</Text><Text style={s.infoValue}>{inCart}</Text></View></View>
- <Text style={s.meta}>Sản phẩm minh họa · chưa hỗ trợ thanh toán thật.</Text>
+ </View><Pressable accessibilityRole="button" accessibilityLabel={'Thêm '+n+' '+product.name+' vào giỏ'} onPress={()=>{onAdd(n);onClose()}} style={({pressed})=>[s.button,s.primary,{flex:1},pressed&&{opacity:.75}]}><Text style={s.addText}>Thêm vào giỏ · {money(product.price*n)}</Text></Pressable></View>;
+ return <StoreModal visible onClose={onClose} title="Chi tiết sản phẩm" mobile={mobile} maxWidth={1030} immersive footer={purchase}>
+  <View style={s.gearIntro}><View style={{flex:1,minWidth:0,gap:4}}><Text style={s.gearKicker}>GEAR LAB / PRODUCT SPOTLIGHT</Text><Text style={s.gearCaption}>Hồ sơ trang bị · {categoryLabel(product.category)}</Text></View><SignatureGlyph kind="gear" size={44}/></View>
+  <View style={[s.detailLayout,!mobile&&{flexDirection:'row',alignItems:'flex-start'}]}>
+   <View style={[s.detailVisualColumn,!mobile&&{flex:.88}]}>
+    <View style={[s.detailArt,{height:mobile?205:310}]}><ComicBackdrop variant="product"/><SpiderWebAccent size={mobile?150:215} opacity={.38}/><ProductArt type={product.id} size={mobile?175:244}/><View style={s.artTag}><Text style={s.artTagText}>{categoryLabel(product.category)}</Text></View><View style={s.artCorner}><SignatureGlyph kind="gear" size={40}/></View><Text style={s.artCaption}>HÌNH MINH HỌA</Text></View>
+    {!mobile&&<View style={s.detailInfo}><Text style={s.filterTitle}>Thông tin nhanh</Text><InfoLine label="Danh mục" value={categoryLabel(product.category)}/><InfoLine label="Quy cách" value={product.detail}/><InfoLine label="Trong giỏ của bạn" value={String(inCart)}/></View>}
+   </View>
+   <View style={[s.detailDataColumn,!mobile&&{flex:1.2}]}>
+    <View style={s.detailNameBlock}><Text accessibilityRole="header" style={s.detailName}>{product.name}</Text><Text style={s.meta}>{product.detail}</Text><Text style={s.detailPrice}>{money(product.price)}</Text><View style={s.highlightRow}>{(info.highlights??[]).map(h=><View key={h} style={s.highlight}><Text style={s.highlightText}>{h}</Text></View>)}</View></View>
+    {mobile&&<View style={s.mobileCartLine}><Text style={s.meta}>Trong giỏ của bạn</Text><Text style={s.infoValue}>{inCart}</Text></View>}
+    <DetailSection title="Mô tả sản phẩm" open={!!sections.description} onToggle={()=>toggle('description')}><Text style={s.detailText}>{info.description}</Text></DetailSection>
+    <View style={s.labelNote}><Text style={s.labelNoteTitle}>{info.labelSource?'Nguồn thông tin sản phẩm':'Thông tin nhãn chưa được xác minh'}</Text><Text style={s.meta}>{info.labelSource??'Danh mục minh họa. Các trường chưa có thông tin thật được đánh dấu Chưa cập nhật.'}</Text></View>
+    {accessory?<DetailSection title="Thông số và chất liệu" open={!!sections.specs} onToggle={()=>toggle('specs')}>{(info.specifications??[{label:'Dung tích'},{label:'Chất liệu'},{label:'Kích thước'}]).map(row=><InfoLine key={row.label} label={row.label} value={row.value}/>)}</DetailSection>:<>
+     <DetailSection title="Thành phần" open={!!sections.ingredients} onToggle={()=>toggle('ingredients')}>
+      {info.ingredients?.length?info.ingredients.map((item,i)=><View key={i} style={s.ingredientRow}><View style={s.ingredientDot}/><Text style={s.detailText}>{item}</Text></View>):<><Text style={s.detailText}>Chưa cập nhật danh sách nguyên liệu trên nhãn.</Text><Text style={s.meta}>Thành phần và hàm lượng sẽ được bổ sung khi có nhãn thực tế.</Text></>}
+     </DetailSection>
+     <DetailSection title="Bảng dinh dưỡng" open={!!sections.nutrition} onToggle={()=>toggle('nutrition')}>
+      <InfoLine label="Khẩu phần" value={info.servingSize}/>
+      <View style={s.nutritionTable}><View style={s.nutritionHead}><Text style={s.nutritionLabel}>CHỈ TIÊU</Text><Text style={[s.nutritionLabel,{textAlign:'right'}]}>MỖI KHẨU PHẦN</Text></View>
+       {nutrition.map(row=><View key={row.label} style={s.nutritionRow}><InfoLine label={row.label} value={row.value}/></View>)}
+      </View><Text style={s.meta}>{nutrition.some(row=>row.value?.trim())?'Những chỉ tiêu còn thiếu được ghi Chưa cập nhật.':'Các chỉ tiêu là mẫu trường thông tin; chưa có số liệu từ nhãn sản phẩm.'}</Text>
+     </DetailSection>
+    </>}
+    <DetailSection title={accessory?'Sử dụng và bảo quản':'Cách dùng, hương vị và cảnh báo'} open={!!sections.usage} onToggle={()=>toggle('usage')}>
+     {!accessory&&<InfoLine label="Hương vị" value={info.flavor}/>}<InfoLine label="Cách dùng" value={info.directions}/>{!accessory&&<InfoLine label="Cảnh báo dị ứng" value={info.allergens}/>}<InfoLine label="Bảo quản" value={info.storage}/>
+     <Text style={s.meta}>Thực hiện theo hướng dẫn trên nhãn hoặc tài liệu của nhà sản xuất khi có thông tin xác thực.</Text>
+    </DetailSection>
+    <Text style={s.meta}>Sản phẩm minh họa · chưa hỗ trợ thanh toán thật.</Text>
+   </View>
+  </View>
  </StoreModal>
 }
 export default function PerformanceStore({catalog,filters,onFilters,cart,onAdd,money}:Props){
@@ -70,7 +111,7 @@ export default function PerformanceStore({catalog,filters,onFilters,cart,onAdd,m
  ...(filters.price!=='all'?[{key:'price',label:PRICE_RANGES.find(o=>o.id===filters.price)!.label,clear:()=>change({...filters,price:'all'})}]:[]),
  ...(filters.sort!=='default'?[{key:'sort',label:SORTS.find(o=>o.id===filters.sort)!.label,clear:()=>change({...filters,sort:'default'})}]:[])];
  return <View style={s.root}>
-  <View {...glass('hero')} style={[s.hero,desktop&&s.heroWide]}><ComicBackdrop variant="hero"/>
+  <View {...glass('hero')} style={[s.hero,desktop&&s.heroWide]}><ComicBackdrop variant="hero"/><SpiderWebAccent size={190} opacity={.3}/>
    <View style={{flex:1,minWidth:0,gap:7}}><View style={s.heroKicker}><View style={s.signal}/><Text style={s.kicker}>PERFORMANCE STORE</Text></View><Text style={[s.heroTitle,!desktop&&{fontSize:26,lineHeight:32}]}>Bổ sung cho buổi tập.</Text><Text style={s.heroText}>Tìm đúng sản phẩm cho mục tiêu của bạn.</Text><Text style={s.demo}>Danh mục minh họa · giỏ hàng demo</Text></View>
    {desktop&&<View style={s.heroArt}><ProductArt type="whey" size={134}/><View style={{marginLeft:-24}}><ProductArt type="shaker" size={110}/></View></View>}
   </View>
@@ -107,6 +148,16 @@ export default function PerformanceStore({catalog,filters,onFilters,cart,onAdd,m
 }
 
 const s=StyleSheet.create({
+ gearIntro:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:10,padding:10,borderWidth:1,borderColor:'#613749',backgroundColor:'#201720',borderRadius:12},
+ gearKicker:{color:C.redLight,fontSize:11,lineHeight:16,fontWeight:'900',letterSpacing:.85},gearCaption:{color:C.muted,fontSize:13,lineHeight:19,fontWeight:'600'},
+ detailLayout:{gap:16,minWidth:0},detailVisualColumn:{gap:12,minWidth:0},detailDataColumn:{gap:12,minWidth:0},detailNameBlock:{gap:7},mobileCartLine:{flexDirection:'row',alignItems:'center',gap:10,borderTopWidth:1,borderTopColor:'#3A333F',paddingTop:8},artCorner:{position:'absolute',right:8,bottom:7},artCaption:{position:'absolute',left:10,bottom:9,fontSize:10,color:C.dim,fontWeight:'800',letterSpacing:1},
+ highlightRow:{flexDirection:'row',flexWrap:'wrap',gap:6},highlight:{borderWidth:1,borderColor:'#673749',backgroundColor:'#301B26',paddingHorizontal:8,paddingVertical:6,borderRadius:8},highlightText:{color:'#FFC0CE',fontSize:12,fontWeight:'700'},
+ labelNote:{padding:11,gap:4,borderWidth:1,borderColor:'#573D49',backgroundColor:'#211B24',borderRadius:11},labelNoteTitle:{color:C.accentLight,fontSize:13,lineHeight:18,fontWeight:'800'},
+ detailSection:{borderWidth:1,borderColor:'#3E3541',borderRadius:12,backgroundColor:'#14161D',overflow:'hidden'},detailSectionHead:{flexDirection:'row',alignItems:'center',gap:8,padding:11,minHeight:48},sectionMarker:{width:3,height:19,borderRadius:2,backgroundColor:C.redLight},sectionTitle:{color:C.white,fontSize:15,lineHeight:20,fontWeight:'800',flex:1,minWidth:0},
+ detailSectionBody:{padding:12,gap:8,borderTopWidth:1,borderTopColor:'#38323E'},detailText:{color:C.text,fontSize:14,lineHeight:22,flexShrink:1},unverifiedValue:{color:C.muted,fontSize:12},
+ ingredientRow:{flexDirection:'row',alignItems:'flex-start',gap:8},ingredientDot:{width:5,height:5,borderRadius:3,backgroundColor:C.redLight,marginTop:8},
+ nutritionTable:{borderWidth:1,borderColor:'#3D3945',borderRadius:10,overflow:'hidden'},nutritionHead:{flexDirection:'row',justifyContent:'space-between',gap:6,backgroundColor:'#241C28',padding:9},nutritionLabel:{fontSize:10,letterSpacing:.5,color:C.redLight,fontWeight:'900',flex:1},nutritionRow:{borderTopWidth:1,borderTopColor:'#36323B',paddingHorizontal:9,paddingVertical:8},
+
  root:{gap:16,minWidth:0},
  hero:{overflow:'hidden',position:'relative',padding:18,borderRadius:22,borderWidth:1,borderColor:'#693446',backgroundColor:'#19151F',gap:12},
  heroWide:{flexDirection:'row',alignItems:'center',paddingHorizontal:26,paddingVertical:18},
@@ -130,6 +181,6 @@ const s=StyleSheet.create({
  modal:{backgroundColor:'#161820',borderColor:'#5B3B4A',borderWidth:1,borderRadius:22,overflow:'hidden'},mobileSheet:{borderRadius:22},handle:{height:4,width:40,borderRadius:2,backgroundColor:'#5B5965',alignSelf:'center',marginTop:9},
  modalHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,paddingHorizontal:16,paddingVertical:11,borderBottomWidth:1,borderBottomColor:'#36323D'},modalTitle:{fontSize:21,fontWeight:'900',color:C.white,flex:1},iconButton:{width:44,height:44,borderRadius:10,borderWidth:1,borderColor:'#51404D',backgroundColor:'#22232B',alignItems:'center',justifyContent:'center'},
  modalScroll:{flexShrink:1},modalContent:{gap:12,padding:16},modalFooter:{padding:13,borderTopWidth:1,borderTopColor:'#39343E',backgroundColor:'#181820'},sheetActions:{flexDirection:'row',alignItems:'center',gap:10},
- detailArt:{height:215,borderRadius:14,backgroundColor:'#0D1016',borderWidth:1,borderColor:'#39343E',overflow:'hidden',position:'relative',alignItems:'center',justifyContent:'center'},detailName:{color:C.white,fontSize:25,lineHeight:31,fontWeight:'900'},detailPrice:{color:C.redLight,fontSize:27,lineHeight:32,fontWeight:'900'},detailInfo:{borderRadius:13,padding:12,gap:8,backgroundColor:'#11131A',borderWidth:1,borderColor:'#37343E'},infoLine:{flexDirection:'row',justifyContent:'space-between',gap:12,alignItems:'flex-start'},infoValue:{fontSize:13,lineHeight:19,color:C.text,fontWeight:'700',flexShrink:1,textAlign:'right'},
+ detailArt:{height:215,borderRadius:14,backgroundColor:'#0D1016',borderWidth:1,borderColor:'#39343E',overflow:'hidden',position:'relative',alignItems:'center',justifyContent:'center'},detailName:{color:C.white,fontSize:25,lineHeight:31,fontWeight:'900'},detailPrice:{color:C.redLight,fontSize:27,lineHeight:32,fontWeight:'900'},detailInfo:{borderRadius:13,padding:12,gap:8,backgroundColor:'#11131A',borderWidth:1,borderColor:'#37343E'},infoLine:{flexDirection:'row',justifyContent:'space-between',gap:12,alignItems:'flex-start'},infoValue:{fontSize:13,lineHeight:19,color:C.text,fontWeight:'700',flex:1,minWidth:0,textAlign:'right'},
  detailActions:{flexDirection:'row',alignItems:'center',gap:9},quantity:{flexDirection:'row',alignItems:'center',gap:4},step:{height:44,width:44,backgroundColor:'#242630',borderWidth:1,borderColor:'#4A434E',borderRadius:9,alignItems:'center',justifyContent:'center'},stepText:{color:C.white,fontWeight:'900',fontSize:21},qty:{minWidth:21,color:C.white,fontSize:16,fontWeight:'900',textAlign:'center'}
 });

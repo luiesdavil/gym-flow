@@ -172,7 +172,7 @@ export default function WorkoutJournal({day,journal,onChange,tasks}:Props){
    <Text style={s.label}>Tên bài tập</Text><TextInput accessibilityLabel="Tên bài tập nhật ký" value={draft.exercise} onChangeText={changeName} maxLength={100} placeholder="VD: Bench Press" placeholderTextColor={C.dim} style={s.input} returnKeyType="next"/>
   </View>
   {!activeGroup&&composing&&<View style={s.exerciseCard}><Text style={s.entryName}>{draft.exercise.trim()||'Bài tập mới'}</Text>{setHeader}{newRow(1)}</View>}
-  {notice?.day===day&&<View style={[s.notice,notice.pr&&s.prNotice]}><EnergyPulse event={notice.animate&&logPulse?.target.day===day?logPulse.event:undefined} kind={logPulse?.target.pr?'pr':'normal'}/><Text style={s.success} accessibilityLiveRegion="polite">{notice.text}</Text></View>}
+  {notice?.day===day&&<View style={[s.notice,notice.pr&&s.prNotice]}><EnergyPulse event={notice.animate&&logPulse?.target.day===day?logPulse.event:undefined} kind={logPulse?.target.pr?'pr':'sense'}/><Text style={s.success} accessibilityLiveRegion="polite">{notice.text}</Text></View>}
   <View style={s.sectionHead}><Text style={s.section}>Lịch sử buổi tập</Text><Text style={s.caption}>{groups.length} bài · {number(stats.reps)} reps</Text></View>
   {groups.length===0?<View style={s.empty}><Text style={s.emptyTitle}>Chưa có bài tập đã ghi.</Text><Text style={s.caption}>Thêm set đầu tiên để bắt đầu theo dõi.</Text></View>:groups.map((group,i)=>{
    const groupId=day+':'+group.key;

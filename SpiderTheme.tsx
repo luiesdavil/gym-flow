@@ -1,7 +1,7 @@
-import React,{useEffect,useId,useRef} from 'react';
+import React,{useEffect,useId,useRef,useState} from 'react';
 import {AccessibilityInfo,Animated,Easing,Platform,StyleSheet,Text,View} from 'react-native';
 import Svg,{Defs,LinearGradient,Path,Stop} from 'react-native-svg';
-import {LOGO_PATH,LOGO_VIEWBOX,LOGO_RINGS} from './LogoGeometry';
+import {LOGO_PATH,LOGO_VIEWBOX} from './LogoGeometry';
 export const SPIDER={bg:'#08090C',side:'#0D0E12',card:'#121419',raised:'#1A1D24',line:'#2D3039',white:'#FAFAFC',text:'#F4F5F7',muted:'#BEC2CA',dim:'#9299A5',red:'#EF2347',redLight:'#FF6D87',redDark:'#35121C',accent:'#DF2043',accentLight:'#FF8CA0',ink:'#050609'};
 const h=React.createElement;
 const aspect=595/832;
@@ -13,7 +13,7 @@ export function NavGlyph({type,color,size=22}:{type:'dashboard'|'calendar'|'shop
  return <Svg width={size} height={size} viewBox="0 0 24 24"><Path d={paths[type]} fill="none" stroke={color} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"/></Svg>;
 }
 // Fine HUD grid, circuit traces, restrained black/crimson lighting.
-export function ComicBackdrop({variant='panel'}:{variant?:'hero'|'panel'|'product'|'sidebar'}){
+export const ComicBackdrop=React.memo(function ComicBackdrop({variant='panel'}:{variant?:'hero'|'panel'|'product'|'sidebar'}){
  const id=useId().replace(/[^a-zA-Z0-9_-]/g,''); const hero=variant==='hero',product=variant==='product';
  if(Platform.OS!=='web')return <View pointerEvents="none" style={StyleSheet.absoluteFill}><View style={{position:'absolute',backgroundColor:'#36121D',width:'65%',height:'170%',top:-120,right:0,transform:[{rotate:'-31deg'}],opacity:hero ? .65 : .25}}/>{[0,1,2,3].map(i=><View key={i} style={{position:'absolute',right:-30,top:i*44-8,width:240,height:1,backgroundColor:'#F54A65',opacity:.15,transform:[{rotate:(i*20-35)+'deg'}]}}/>)}</View>;
  const W=hero?1150:530,H=hero?390:240;
@@ -37,29 +37,29 @@ export function ComicBackdrop({variant='panel'}:{variant?:'hero'|'panel'|'produc
  ),
  h('g',{fill:'#F24363',opacity:.8},h('circle',{cx:ox-45,cy:oy,r:2.5}),h('circle',{cx:ex-10,cy:oy+52,r:2.5}),h('circle',{cx:ox+108,cy:ey-67,r:2}),h('circle',{cx:ex-25,cy:oy+100,r:2})),
  hero?h('rect',{width:W,height:H,fill:`url(#${id}fade)`}):h('rect',{width:W,height:H,fill:'#0B0C10',opacity:.19}));
-}
+});
 export function glass(kind:'panel'|'hero'|'sidebar'|'control'|'modal'='panel'):any{
  return Platform.OS==='web'?{dataSet:{gfGlass:kind}}:{};
 }
-export function GlassAtmosphere(){
+export const GlassAtmosphere=React.memo(function GlassAtmosphere(){
  if(Platform.OS==='web')return h('div',{'aria-hidden':true,style:{pointerEvents:'none',position:'absolute',inset:0,backgroundColor:'#090A10',backgroundImage:'radial-gradient(ellipse at 84% 8%,rgba(188,35,68,.26),transparent 47%),radial-gradient(ellipse at 22% 72%,rgba(105,24,61,.27),transparent 49%),radial-gradient(ellipse at 98% 91%,rgba(218,35,64,.17),transparent 40%),linear-gradient(125deg,#07080C 0%,#11121A 55%,#0A0B10 100%)'}},h('div',{style:{position:'absolute',inset:0,opacity:.18,backgroundImage:'linear-gradient(rgba(201,206,222,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(201,206,222,.14) 1px,transparent 1px)',backgroundSize:'58px 58px',maskImage:'linear-gradient(to bottom,#000,transparent 93%)'}}));
  return <View pointerEvents="none" style={[StyleSheet.absoluteFill,{backgroundColor:'#0B0C12'}]}><View style={{position:'absolute',width:420,height:420,borderRadius:210,backgroundColor:'#321422',opacity:.55,top:-145,right:-210}}/><View style={{position:'absolute',width:380,height:380,borderRadius:190,backgroundColor:'#26131F',opacity:.55,bottom:-100,left:-180}}/></View>;
-}
-export function TechStyles(){
+});
+export const TechStyles=React.memo(function TechStyles(){
  if(Platform.OS!=='web')return null;
  return h('style',null,`
  html{color-scheme:dark;} [data-gf-auth-scrim=wide]{background:linear-gradient(90deg,rgba(0,0,0,.40) 0%,rgba(0,0,0,.48) 48%,rgba(0,0,0,.67) 100%)!important;}
  [data-gf-auth-scrim=mobile]{background:linear-gradient(180deg,rgba(0,0,0,.40),rgba(0,0,0,.58) 46%,rgba(0,0,0,.72))!important;}
  [data-gf-auth-scrim=landing]{background:rgba(0,0,0,.46)!important;}
- [data-gf-auth-card]{background-color:rgba(16,17,22,.92)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 22px 80px rgba(0,0,0,.48),0 0 34px rgba(197,24,54,.12)!important;}
+ [data-gf-auth-card]{background-color:rgba(16,17,22,.92)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 12px 34px rgba(0,0,0,.48)!important;}
  [data-gf-auth-primary]{background-image:linear-gradient(110deg,#D42142 0%,#A91333 100%)!important;box-shadow:0 10px 24px rgba(209,26,63,.25);}
  [data-gf-auth-input]:focus-within{border-color:#FF6D87!important;box-shadow:0 0 0 3px rgba(239,35,71,.13);}[data-gf-auth-input] input:focus-visible{outline:none!important;}
-  [data-gf-glass]{-webkit-backdrop-filter:blur(14px) saturate(125%);backdrop-filter:blur(14px) saturate(125%);background-image:linear-gradient(132deg,rgba(255,255,255,.074) 0%,rgba(255,255,255,.025) 39%,rgba(13,15,22,.05) 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.085),0 12px 30px rgba(0,0,0,.19);}
+  [data-gf-glass]{background-image:linear-gradient(132deg,rgba(255,255,255,.074) 0%,rgba(255,255,255,.025) 39%,rgba(13,15,22,.05) 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.085),0 6px 18px rgba(0,0,0,.19);}
  [data-gf-glass=hero]{background-image:linear-gradient(126deg,rgba(255,255,255,.095),rgba(255,255,255,.01));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 16px 42px rgba(0,0,0,.25);}
- [data-gf-glass=sidebar]{-webkit-backdrop-filter:blur(18px) saturate(120%);backdrop-filter:blur(18px) saturate(120%);background-image:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.005));box-shadow:inset -1px 0 0 rgba(255,255,255,.04);}
- [data-gf-glass=control]{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);background-image:linear-gradient(140deg,rgba(255,255,255,.075),transparent);}
- [data-gf-glass=modal]{-webkit-backdrop-filter:blur(28px) saturate(135%);backdrop-filter:blur(28px) saturate(135%);background-image:linear-gradient(135deg,rgba(255,255,255,.055),rgba(12,12,17,.2));box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 25px 75px rgba(0,0,0,.65);}
- [role=button],button,[role=tab]{transition:filter 160ms ease,opacity 160ms ease,background-color 160ms ease,border-color 160ms ease;}
+ [data-gf-glass=sidebar]{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background-image:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.005));box-shadow:inset -1px 0 0 rgba(255,255,255,.04);}
+ [data-gf-glass=control]{box-shadow:inset 0 1px 0 rgba(255,255,255,.08);background-image:linear-gradient(140deg,rgba(255,255,255,.075),transparent);}
+ [data-gf-glass=modal]{background-color:rgba(17,18,25,.97)!important;background-image:linear-gradient(135deg,rgba(255,255,255,.055),rgba(12,12,17,.2));box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 25px 75px rgba(0,0,0,.65);}
+ [role=button],button,[role=tab]{transition:opacity 120ms ease;}
  [data-gf-nav-tab=active]{box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 0 18px rgba(239,35,71,.08);background-image:linear-gradient(135deg,rgba(239,35,71,.14),rgba(255,255,255,.025));}
  @media(hover:hover){[data-gf-nav-tab=idle]:hover{background-color:rgba(255,255,255,.055)}}
  @keyframes gfCartDrawer{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
@@ -67,47 +67,80 @@ export function TechStyles(){
  [data-gf-cart-panel=drawer]{animation:gfCartDrawer 220ms cubic-bezier(.22,.61,.36,1)}
  [data-gf-cart-panel=sheet]{animation:gfCartSheet 220ms cubic-bezier(.22,.61,.36,1)}
  
- @media(hover:hover){[role=button]:not([aria-disabled=true]):hover,button:not(:disabled):hover{filter:brightness(1.13)}}
+ @media(hover:hover){[role=button]:not([aria-disabled=true]):hover,button:not(:disabled):hover{opacity:.90}}
  [role=button]:focus-visible,[role=checkbox]:focus-visible,[role=tab]:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #ff5975!important;outline-offset:3px}
+ @media(max-width:939px){[data-gf-glass=sidebar]{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:rgba(17,18,25,.98)!important;}}
  @supports not (backdrop-filter:blur(1px)){[data-gf-glass=panel],[data-gf-glass=modal],[data-gf-glass=sidebar]{background-color:rgba(22,24,32,.97)!important;}}
+ /* Browser-side transitions animate only opacity/transform and release layers on completion. */
+ @keyframes gfSceneIn{0%{opacity:0}100%{opacity:1}}
+ @keyframes gfSceneOut{0%{opacity:1}100%{opacity:0}}
+ @keyframes gfSlideXIn{from{transform:translateX(24px)}to{transform:translateX(0)}}
+ @keyframes gfSlideXOut{from{transform:translateX(0)}to{transform:translateX(24px)}}
+ @keyframes gfSlideYIn{from{transform:translateY(24px)}to{transform:translateY(0)}}
+ @keyframes gfSlideYOut{from{transform:translateY(0)}to{transform:translateY(24px)}}
+ @keyframes gfZoomIn{from{transform:scale(.97)}to{transform:scale(1)}}
+ @keyframes gfZoomOut{from{transform:scale(1)}to{transform:scale(.97)}}
+ [data-gf-auth-motion]{animation-duration:260ms;animation-timing-function:cubic-bezier(.22,.61,.36,1);animation-fill-mode:both;}
+ [data-gf-auth-motion=form-opening],[data-gf-auth-motion=landing-closing]{animation-name:gfSceneIn;}
+ [data-gf-auth-motion=form-closing],[data-gf-auth-motion=landing-opening]{animation-name:gfSceneOut;}
+ [data-gf-auth-motion=zoom-closing]{animation-name:gfZoomIn;}
+ [data-gf-auth-motion=zoom-opening]{animation-name:gfZoomOut;}
+ [data-gf-auth-motion=slide-x-opening]{animation-name:gfSlideXIn;}
+ [data-gf-auth-motion=slide-x-closing]{animation-name:gfSlideXOut;}
+ [data-gf-auth-motion=slide-y-opening]{animation-name:gfSlideYIn;}
+ [data-gf-auth-motion=slide-y-closing]{animation-name:gfSlideYOut;}
+ [data-gf-auth-indicator]{width:calc(50% - 5px)!important;transition:transform 180ms cubic-bezier(.22,.61,.36,1)}
+ [data-gf-auth-indicator=register]{transform:translateX(100%)}
+ @keyframes gfAuthBodyLogin{from{opacity:.35;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+ @keyframes gfAuthBodyRegister{from{opacity:.35;transform:translateX(8px)}to{opacity:1;transform:translateX(0)}}
+ @keyframes gfAuthBodyReset{from{opacity:.35;transform:translateX(8px)}to{opacity:1;transform:translateX(0)}}
+ [data-gf-auth-body]{animation-duration:180ms;animation-timing-function:ease-out;}
+ [data-gf-auth-body=login]{animation-name:gfAuthBodyLogin}
+ [data-gf-auth-body=register]{animation-name:gfAuthBodyRegister}
+ [data-gf-auth-body=reset]{animation-name:gfAuthBodyReset}
+ @media(prefers-reduced-motion:reduce){[data-gf-auth-motion],[data-gf-auth-body]{animation:none!important}[data-gf-auth-indicator]{transition:none!important}}
+ @keyframes gymflowSpinSpider{from{transform:rotateX(-6deg) rotateY(0deg)}to{transform:rotateX(-6deg) rotateY(360deg)}}
+ .gymflow-spin-spider{animation:gymflowSpinSpider 7.2s linear infinite;transform-style:preserve-3d;}
+ @media(prefers-reduced-motion:reduce){.gymflow-spin-spider{animation:none!important;transform:rotateX(-6deg) rotateY(16deg)!important;will-change:auto!important}}
  @media(prefers-reduced-motion:reduce){[role=button],button,[role=tab]{transition:none!important}[data-gf-cart-panel]{animation:none!important}[data-reveal]{opacity:1!important;transform:none!important;transition:none!important}}
  `);
-}
+});
 function NativeLogo({size,color,gradientId}:{size:number;color:string;gradientId?:string}){
  return <Svg width={size*aspect} height={size} viewBox={LOGO_VIEWBOX}>
  {gradientId&&<Defs><LinearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%"><Stop offset="0" stopColor="#FF98A8"/><Stop offset=".24" stopColor="#F72A4A"/><Stop offset=".54" stopColor="#B9172F"/><Stop offset=".74" stopColor="#F43651"/><Stop offset="1" stopColor="#8E1129"/></LinearGradient></Defs>}
  <Path d={LOGO_PATH} fill={gradientId?`url(#${gradientId})`:color} fillRule="evenodd" stroke={gradientId?'#E34D63':color} strokeWidth={gradientId?2.1:0.5} strokeLinejoin="round"/>
  </Svg>;
 }
-function WebLogo({size,color,front,id}:{size:number;color:string;front:boolean;id:string}){
- const filt=id+'bevel',paint=front?`url(#${id})`:color;
- return h('svg',{width:size*aspect,height:size,viewBox:LOGO_VIEWBOX,fill:'none','aria-hidden':true,style:{display:'block',overflow:'visible'}},
- front&&h('defs',null,
- h('linearGradient',{id,x1:'0%',y1:'0%',x2:'100%',y2:'100%'},h('stop',{offset:'0%',stopColor:'#FF9BAA'}),h('stop',{offset:'16%',stopColor:'#FF435C'}),h('stop',{offset:'38%',stopColor:'#D71936'}),h('stop',{offset:'61%',stopColor:'#B41931'}),h('stop',{offset:'77%',stopColor:'#F23E55'}),h('stop',{offset:'100%',stopColor:'#94132B'})),
- h('filter',{id:filt,x:'-10%',y:'-10%',width:'120%',height:'120%',colorInterpolationFilters:'sRGB'},
-  h('feGaussianBlur',{in:'SourceAlpha',stdDeviation:2.4,result:'soft'}),h('feOffset',{in:'soft',dx:2.6,dy:3,result:'offset'}),
-  h('feComposite',{in:'SourceAlpha',in2:'offset',operator:'out',result:'rim'}),h('feFlood',{floodColor:'#FFADB8',floodOpacity:.95,result:'lit'}),h('feComposite',{in:'lit',in2:'rim',operator:'in',result:'bevel'}),h('feMerge',null,h('feMergeNode',{in:'SourceGraphic'}),h('feMergeNode',{in:'bevel'})))),
- h('path',{d:LOGO_PATH,fill:paint,fillRule:'evenodd',stroke:front?'#ED4C65':color,strokeWidth:front?1.9:.6,strokeLinejoin:'round',filter:front?`url(#${filt})`:undefined}));
-}
-function WebSpinSpider({size}:{size:number}){
- const id=useId().replace(/[^a-zA-Z0-9_-]/g,'');
- const scale=size/832,depth=17*size/260;
- const faces=LOGO_RINGS.flatMap((ring,ri)=>ring.map((p,i)=>{
-  const q=ring[(i+1)%ring.length],dx=(q[0]-p[0])*scale,dy=(q[1]-p[1])*scale;
-  const length=Math.hypot(dx,dy),angle=Math.atan2(dy,dx)*180/Math.PI;
-  const light=Math.max(0,Math.cos((angle-35)*Math.PI/180));
-  const red=Math.round(93+64*light),green=Math.round(10+19*light),blue=Math.round(27+19*light);
-  return h('div',{key:ri+'-'+i,style:{position:'absolute',width:length+.3,height:depth+.15,left:((p[0]+q[0])/2-115)*scale,top:((p[1]+q[1])/2+3)*scale,transform:`translate(-50%,-50%) rotateZ(${angle}deg) rotateX(90deg)`,transformStyle:'preserve-3d',background:`linear-gradient(180deg, #C2334D 0%,rgb(${red},${green},${blue}) 32%,#4C0A19 100%)`,backfaceVisibility:'visible'}});
- }));
- const cap=(z:number,suffix:string)=>h('div',{key:suffix,style:{position:'absolute',inset:0,transform:`translateZ(${z}px)`,transformStyle:'preserve-3d',backfaceVisibility:'visible'}},h(WebLogo,{size,color:'#A61732',front:true,id:id+suffix}));
- return h('div',{role:'img','aria-label':'Logo nhện theo ảnh tham chiếu, xoay 3D',style:{width:size*aspect,height:size,perspective:850,position:'relative',display:'grid',placeItems:'center',filter:'drop-shadow(0 4px 13px rgba(225,21,56,.36))'}},
- h('style',null,'@keyframes gymflowSpinSpider{from{transform:rotateX(-6deg) rotateY(0deg)}to{transform:rotateX(-6deg) rotateY(360deg)}} @media(prefers-reduced-motion:reduce){.gymflow-spin-spider{animation:none!important;transform:rotateX(-6deg) rotateY(16deg)!important}}'),
- h('div',{className:'gymflow-spin-spider',style:{width:size*aspect,height:size,position:'relative',transformStyle:'preserve-3d',animation:'gymflowSpinSpider 7.2s linear infinite',willChange:'transform'}},cap(-depth/2,'back'),...faces,cap(depth/2,'front')));
-}
-function NativeSpinSpider({size}:{size:number}){
+// Shared SVG textures retain the exact silhouette, gradient rim and depth.
+// Unlike a DOM mesh of 205 individual edge faces, the two caps and a short
+// stack of cached vector slices only need one animated transform.
+const svgTexture=(face:boolean)=>'data:image/svg+xml,'+encodeURIComponent(
+ `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO_VIEWBOX}">
+ ${face?'<defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#FF9BAA"/><stop offset=".16" stop-color="#FF435C"/><stop offset=".38" stop-color="#D71936"/><stop offset=".61" stop-color="#B41931"/><stop offset=".77" stop-color="#F23E55"/><stop offset="1" stop-color="#94132B"/></linearGradient></defs>':''}
+ <path d="${LOGO_PATH}" fill="${face?'url(#g)':'#8F1930'}" fill-rule="evenodd" stroke="${face?'#FF899B':'#A42640'}" stroke-width="${face?2.3:1.4}" stroke-linejoin="round"/></svg>`);
+const FRONT_TEXTURE=svgTexture(true),SIDE_TEXTURE=svgTexture(false);
+const WebSpinSpider=React.memo(function WebSpinSpider({size,paused=false}:{size:number;paused?:boolean}){
+ const root=useRef<HTMLDivElement>(null);
+ const [visible,setVisible]=useState(true),[foreground,setForeground]=useState(()=>typeof document==='undefined'||!document.hidden);
+ useEffect(()=>{
+  const el=root.current;if(!el)return;
+  const observer=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting),{threshold:0});
+  observer?.observe(el);
+  const change=()=>setForeground(!document.hidden);
+  document.addEventListener('visibilitychange',change);
+  return()=>{observer?.disconnect();document.removeEventListener('visibilitychange',change)};
+ },[]);
+ const depth=Math.max(5,17*size/260),count=size<=100?7:17;
+ const spinning=visible&&foreground&&!paused;
+ return h('div',{ref:root,role:'img','aria-label':'Logo nhện theo ảnh tham chiếu, xoay 3D',style:{width:size*aspect,height:size,perspective:850,position:'relative',display:'grid',placeItems:'center'}},
+ h('div',{'aria-hidden':true,style:{position:'absolute',inset:'6%',background:'radial-gradient(ellipse,rgba(231,26,63,.14),transparent 70%)',pointerEvents:'none'} }),
+ h('div',{className:'gymflow-spin-spider',style:{width:size*aspect,height:size,position:'relative',animationPlayState:spinning?'running':'paused',willChange:spinning?'transform':'auto'}},
+ ...Array.from({length:count},(_,i)=>h('img',{key:i,src:i===0||i===count-1?FRONT_TEXTURE:SIDE_TEXTURE,alt:'',draggable:false,style:{position:'absolute',inset:0,width:'100%',height:'100%',display:'block',pointerEvents:'none',transform:`translateZ(${depth*(i/(count-1)-.5)}px)`,backfaceVisibility:'visible'}}))));
+});
+function NativeSpinSpider({size,paused=false}:{size:number;paused?:boolean}){
  const angle=useRef(new Animated.Value(0)).current;
  const id=useId().replace(/[^a-zA-Z0-9_-]/g,'');
- useEffect(()=>{let live=true;let animation:Animated.CompositeAnimation|undefined;AccessibilityInfo.isReduceMotionEnabled().then(reduced=>{if(!live)return;if(reduced){angle.setValue(.05);return}animation=Animated.loop(Animated.timing(angle,{toValue:1,duration:7200,easing:Easing.linear,useNativeDriver:true}));animation.start()}).catch(()=>{});return()=>{live=false;animation?.stop()}},[angle]);
+ useEffect(()=>{let live=true;let animation:Animated.CompositeAnimation|undefined;AccessibilityInfo.isReduceMotionEnabled().then(reduced=>{if(!live)return;if(reduced||paused){angle.setValue(.05);return}animation=Animated.loop(Animated.timing(angle,{toValue:1,duration:7200,easing:Easing.linear,useNativeDriver:true,isInteraction:false}));animation.start()}).catch(()=>{});return()=>{live=false;animation?.stop()}},[angle,paused]);
  return <View accessible accessibilityLabel="Logo nhện theo ảnh tham chiếu, xoay 3D" style={{width:size*aspect+10,height:size+10,alignItems:'center',justifyContent:'center'}}><Animated.View style={{width:size*aspect,height:size,alignItems:'center',justifyContent:'center',transform:[{perspective:850},{rotateX:'-6deg'},{rotateY:angle.interpolate({inputRange:[0,1],outputRange:['0deg','360deg']})}]}}>{[0,1,2,3,4,5].map(i=><View key={i} style={{position:'absolute',left:i*1.4,top:i*1.4}}><NativeLogo size={size} color="#841129" gradientId={i===5?id+'gradient':undefined}/></View>)}</Animated.View></View>;
 }
-export function SpinSpider({size=230}:{size?:number}){return Platform.OS==='web'?<WebSpinSpider size={size}/>:<NativeSpinSpider size={size}/>}
+export const SpinSpider=React.memo(function SpinSpider({size=230,paused=false}:{size?:number;paused?:boolean}){return Platform.OS==='web'?<WebSpinSpider size={size} paused={paused}/>:<NativeSpinSpider size={size} paused={paused}/>});

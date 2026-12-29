@@ -1,7 +1,7 @@
 import React,{useId} from 'react';
 import {View} from 'react-native';
 import Svg,{Defs,LinearGradient,Stop,Rect,Path,Ellipse,Text as SvgText,G} from 'react-native-svg';
-export function ProductArt({type,compact=false}:{type:string;compact?:boolean}){
+export const ProductArt=React.memo(function ProductArt({type,compact=false}:{type:string;compact?:boolean}){
  const id=useId().replace(/[^a-zA-Z0-9]/g,''),label=type==='whey'?'WHEY':type==='creatine'?'CREATINE':type==='electro'?'ELECTRO':'GYMFLOW';
  const bottle=type==='shaker',packet=type==='electro',tub=type==='whey';
  const height=compact?65:154,width=compact?66:154;
@@ -12,4 +12,4 @@ export function ProductArt({type,compact=false}:{type:string;compact?:boolean}){
  bottle?<G><Path d="M52 33H112L121 53L109 143Q82 154 55 143L43 53Z" fill={'url(#'+id+'body)'} stroke="#8A8B94"/><Rect x="47" y="19" width="70" height="21" rx="6" fill="#B41B39"/><Rect x="76" y="9" width="36" height="14" rx="6" fill="#D92A46"/><Path d="M49 63L114 63L110 112L53 126Z" fill={'url(#'+id+'label)'}/><SvgText x="82" y="87" textAnchor="middle" fontSize="12" fontWeight="900" fill="#FFF" transform="rotate(-90 82 87)">GF</SvgText><Path d="M100 63V124M105 68H114M105 83H113M105 98H111" stroke="#B1B2BA" opacity=".65"/></G>:
  <G><Rect x={tub?31:39} y={tub?35:53} width={tub?102:86} height={tub?112:94} rx="13" fill={'url(#'+id+'body)'} stroke="#61636C"/><Rect x={tub?28:36} y={tub?19:38} width={tub?108:92} height="25" rx="6" fill="#2A2D35" stroke="#777981"/>{Array.from({length:12},(_,i)=><Path key={i} d={'M'+((tub?34:42)+i*(tub?8:6.7))+' '+(tub?23:42)+'v16'} stroke="#111319" strokeWidth="1.3"/>)}<Path d={tub?'M32 57H132V121L32 135Z':'M40 72H124V128L40 139Z'} fill={'url(#'+id+'label)'}/><Path d={tub?'M41 65H124 M41 126L124 114':'M48 80H116 M48 131L116 120'} stroke="#FF8297" opacity=".7"/><SvgText x="82" y={tub?92:102} textAnchor="middle" fontSize={tub?22:12} fontWeight="900" fill="#FFF">{label}</SvgText><SvgText x="82" y={tub?107:115} textAnchor="middle" fontSize="8" fontWeight="700" fill="#F9D5DB">{tub?'PROTEIN':'MONOHYDRATE'}</SvgText></G>}
  </Svg></View>
-}
+});

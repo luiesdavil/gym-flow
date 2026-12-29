@@ -1,7 +1,7 @@
 import {readFile,readdir,mkdir,writeFile} from 'node:fs/promises';
 import {join,extname} from 'node:path';
 import {createHash} from 'node:crypto';
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.ico':'image/x-icon','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.css':'text/css; charset=utf-8','.woff2':'font/woff2','.ttf':'font/ttf'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.ico':'image/x-icon','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.css':'text/css; charset=utf-8','.woff2':'font/woff2','.ttf':'font/ttf'};
 const files={};
 async function collect(path,prefix=''){for(const item of await readdir(path,{withFileTypes:true})){if(item.name==='server'||item.name==='.openai')continue;const src=join(path,item.name),url=prefix+'/'+item.name;if(item.isDirectory())await collect(src,url);else {const bytes=await readFile(src);files[url]={type:types[extname(item.name)]??'application/octet-stream',data:bytes.toString('base64'),etag:createHash('sha256').update(bytes).digest('hex')};}}}
 // Render the exact project emblem immediately, before Metro's deferred script mounts React.
@@ -36,7 +36,7 @@ export default {async fetch(request){
  }
  if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Method not allowed',{status:405});
  const entry=assets[p==='/'?'/index.html':p]; if(!entry)return new Response('Not found',{status:404});
- const headers={'Content-Type':entry.type,'Cache-Control':p.startsWith('/_expo/')?'public, max-age=31536000, immutable':'no-store','X-Content-Type-Options':'nosniff','ETag':'"'+entry.etag+'"'};
+ const headers={'Content-Type':entry.type,'Cache-Control':(p.startsWith('/_expo/')||(p.startsWith('/assets/')&&/^[a-f0-9]{16,}$/i.test(p.split('.').at(-2)||'')))?'private, max-age=31536000, immutable':'no-store','X-Content-Type-Options':'nosniff','ETag':'"'+entry.etag+'"'};
  if(request.headers.get('If-None-Match')===headers.ETag)return new Response(null,{status:304,headers});
  return new Response(request.method==='HEAD'?null:Uint8Array.from(atob(entry.data),c=>c.charCodeAt(0)),{status:200,headers});
 }};

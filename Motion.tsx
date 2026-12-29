@@ -10,7 +10,7 @@ function WebReveal({children,delay=0,width}:{children:ReactNode;delay?:number;wi
   const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){setShown(true);observer.disconnect()}},{threshold:0.08,rootMargin:'0px 0px -10px 0px'});
   observer.observe(element);return()=>observer.disconnect();
  },[]);
- return React.createElement('div',{ref:node,onFocusCapture:()=>setShown(true),'data-reveal':shown?'visible':'waiting',style:{width:width??'100%',minWidth:0,boxSizing:'border-box',opacity:shown?1:0,transform:shown?'translateY(0) scale(1)':'translateY(12px) scale(.99)',transition:reduced?'none':'opacity 260ms cubic-bezier(.22,.61,.36,1), transform 320ms cubic-bezier(.22,.61,.36,1)',transitionDelay:shown?`${delay}ms`:'0ms',willChange:shown?'auto':'opacity, transform'}},children);
+ return React.createElement('div',{ref:node,onFocusCapture:()=>setShown(true),'data-reveal':shown?'visible':'waiting',style:{width:width??'100%',minWidth:0,boxSizing:'border-box',opacity:shown?1:0,transform:shown?'translateY(0)':'translateY(8px)',transition:reduced?'none':'opacity 180ms ease-out, transform 220ms ease-out',transitionDelay:shown?`${delay}ms`:'0ms'}},children);
 }
 // Native Expo uses measurement on scroll and only animates a section once.
 export const RevealScrollContext=createContext(0);

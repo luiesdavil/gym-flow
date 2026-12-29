@@ -105,3 +105,10 @@ Kiểm thử logic lịch: `npm run test:planner` (Node.js hỗ trợ TypeScript
 ### V16 – Chuyển cảnh menu tài khoản
 - Khi đóng hoặc mở, hai màn hình chuyển cảnh crossfade 320ms; menu trượt nhẹ theo bố cục desktop/mobile, logo trung tâm xuất hiện với zoom nhẹ.
 - Overlay chuyển màu cùng màn hình, khóa thao tác trong chuyển cảnh để tránh kích hoạt nhầm, hủy animation khi rời màn hình và tôn trọng Reduce Motion (Web/Expo).
+
+### V17 – Tối ưu hiệu năng Web / Expo
+- Giữ logo gốc và khối xoay 3D; thay mesh 205 mặt cạnh bằng 7–17 lớp vector dùng chung texture, bỏ bộ lọc SVG động. Tự dừng khi logo ngoài vùng nhìn, cửa sổ ẩn hoặc đang chuyển cảnh/mở modal.
+- Chuyển cảnh tài khoản bằng CSS opacity/transform trên web, native driver trên Expo; 260ms và hỗ trợ Reduce Motion. Tab login/register chuyển bằng CSS.
+- Glassmorphism bằng gradient/border/shadow nhẹ, chỉ giữ blur nhỏ trên navbar desktop; tránh blur động khi cuộn.
+- Memo hóa họa tiết tĩnh, chỉ dựng calendar khi vào lịch tập, chỉ tính preview modal khi mở. Reveal nhẹ hơn.
+- Cache riêng tư các tài nguyên có hash (không cache API/hồ sơ); giảm thời gian chờ splash tối thiểu web từ 700ms xuống 250ms, vẫn đợi xác thực/dữ liệu.

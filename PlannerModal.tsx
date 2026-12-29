@@ -18,7 +18,7 @@ export default function PlannerModal({visible,start,saved,plans,onClose,onApply}
  lastVisible.current=visible;
  },[visible]);
  const stats=routineStats(draft),items=draft.days[day]??[];
- const preview=useMemo(()=>applyRoutineWeeks(plans,draft,week,weeks),[plans,draft,week,weeks]);
+ const preview=useMemo(()=>mount?applyRoutineWeeks(plans,draft,week,weeks):{added:0,skipped:0},[mount,plans,draft,week,weeks]);
  const pending=name.trim().length>0;
  function choose(r:Routine){setDraft(cloneRoutine(r));setDay(Object.keys(r.days).map(Number).find(i=>r.days[i]?.length)??0);resetEditor()}
  function customize(){setMode('custom')}
@@ -27,6 +27,7 @@ export default function PlannerModal({visible,start,saved,plans,onClose,onApply}
  function remove(id:string){setDraft(prev=>({...prev,days:{...prev.days,[day]:(prev.days[day]??[]).filter(e=>e.id!==id)}}));if(editing===id)resetEditor()}
  function edit(e:Exercise){setName(e.name);setSets(e.sets);setReps(e.reps);setEditing(e.id);setMode('custom')}
  const apply=()=>{if(!stats.exercises||pending)return;onApply({...draft,name:draft.name.trim()||'Lịch tập của tôi'},week,remember,weeks);onClose()};
+ if(!mount)return null;
  return <Modal transparent visible={mount} animationType="none" onRequestClose={onClose} statusBarTranslucent accessibilityViewIsModal>
  <View style={m.overlay}><Animated.View style={[m.backdrop,{opacity:animation}]}><Pressable accessibilityRole="button" accessibilityLabel="Đóng bộ tạo lịch" style={StyleSheet.absoluteFill} onPress={onClose}/></Animated.View>
  <Animated.View {...glass("modal")} style={[m.panel,{maxHeight:height-32,width:wide?690:Math.min(width-24,480),opacity:animation,transform:[{translateY:animation.interpolate({inputRange:[0,1],outputRange:[35,0]})},{scale:animation.interpolate({inputRange:[0,1],outputRange:[.96,1]})}]}]}>

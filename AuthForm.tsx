@@ -34,7 +34,7 @@ export function useReducedMotion(){
 }
 export default function AuthForm({onSignedIn,onGuest,onClose,inactive=false,compact=false,dense=false}:Props){
  const [mode,setMode]=useState<AuthMode>('login'),[fields,setFields]=useState<AuthFields>({name:'',email:'',password:'',confirm:''}),[visible,setVisible]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
- const blocked=busy||inactive;
+ const blocked=busy||inactive,web=Platform.OS==='web';
  const [tabsWidth,setTabsWidth]=useState(0);
  const reduced=useReducedMotion(),content=useRef(new Animated.Value(1)).current,indicator=useRef(new Animated.Value(0)).current,direction=useRef(1),running=useRef(false);
  const emailRef=useRef<React.ComponentRef<typeof TextInput>>(null),passwordRef=useRef<React.ComponentRef<typeof TextInput>>(null),confirmRef=useRef<React.ComponentRef<typeof TextInput>>(null);
@@ -42,17 +42,18 @@ export default function AuthForm({onSignedIn,onGuest,onClose,inactive=false,comp
  const change=(next:AuthMode)=>{
   if(inactive||running.current||next===mode)return;
   direction.current=next==='register'||next==='reset'?1:-1;
-  content.stopAnimation();indicator.stopAnimation();content.setValue(reduced?1:0);
+  if(!web){content.stopAnimation();indicator.stopAnimation();content.setValue(reduced?1:0)}
   setMode(next);setFields(p=>({...p,password:'',confirm:''}));setVisible(false);setError('');setNotice('');
  };
  useEffect(()=>{
-  const useNativeDriver=Platform.OS!=='web';
+  if(web)return;
+  const useNativeDriver=true;
   const animations=Animated.parallel([
    Animated.timing(content,{toValue:1,duration:reduced?0:240,easing:Easing.out(Easing.cubic),useNativeDriver}),
    Animated.timing(indicator,{toValue:mode==='register'?1:0,duration:reduced?0:280,easing:Easing.out(Easing.cubic),useNativeDriver})
   ]);
   animations.start();return()=>animations.stop();
- },[mode,reduced,content,indicator]);
+ },[mode,reduced,content,indicator,web]);
  const submit=async()=>{if(inactive||running.current||!firebaseEnabled)return;const invalid=validateAuth(mode,fields);if(invalid){setError(invalid);return}running.current=true;setBusy(true);setError('');setNotice('');
  try{
   if(mode==='reset'){await resetPassword(fields.email);setNotice('Nếu email thuộc một tài khoản, bạn sẽ nhận được hướng dẫn đặt lại mật khẩu.');return}
@@ -63,13 +64,13 @@ export default function AuthForm({onSignedIn,onGuest,onClose,inactive=false,comp
  return <View {...glass('panel')} {...(Platform.OS==='web'?{dataSet:{gfGlass:'panel',gfAuthCard:'true'}}:{})} style={[a.card,compact&&a.compact,dense&&a.cardDense]}>
   <View style={a.topLine}/>
   {(mode!=='reset'||onClose)&&<View style={a.header}>
-  {mode!=='reset'?<View style={a.tabs} onLayout={e=>setTabsWidth(e.nativeEvent.layout.width)}>
-  {tabsWidth>0&&<Animated.View pointerEvents="none" style={[a.indicator,{width:(tabsWidth-10)/2,transform:[{translateX:indicator.interpolate({inputRange:[0,1],outputRange:[0,(tabsWidth-10)/2]})}]}]}/>}
+  {mode!=='reset'?<View style={a.tabs} onLayout={web?undefined:e=>setTabsWidth(e.nativeEvent.layout.width)}>
+  {web?<View pointerEvents="none" {...{dataSet:{gfAuthIndicator:mode}}} style={a.indicator}/>:tabsWidth>0&&<Animated.View pointerEvents="none" style={[a.indicator,{width:(tabsWidth-10)/2,transform:[{translateX:indicator.interpolate({inputRange:[0,1],outputRange:[0,(tabsWidth-10)/2]})}]}]}/>}
   {(['login','register'] as const).map(v=><Pressable key={v} accessibilityRole="button" accessibilityState={{selected:mode===v,disabled:blocked}} disabled={blocked} onPress={()=>change(v)} style={({pressed})=>[a.tab,dense&&!compact&&a.tabDense,pressed&&{opacity:.78}]}><Text style={[a.tabLabel,mode===v&&{color:C.white}]}>{v==='login'?'Đăng nhập':'Đăng ký'}</Text></Pressable>)}
   </View>:<Text style={a.resetHeader}>Tài khoản</Text>}
   {!!onClose&&<Pressable accessibilityRole="button" accessibilityLabel="Đóng đăng nhập / đăng ký" accessibilityState={{disabled:blocked}} disabled={blocked} onPress={()=>{if(!inactive&&!running.current)onClose()}} style={({pressed})=>[a.close,busy&&{opacity:.45},pressed&&{opacity:.7}]}><Icon type="close" color={C.white} size={21}/></Pressable>}
   </View>}
-  <Animated.View style={[a.body,dense&&a.bodyDense,{opacity:content.interpolate({inputRange:[0,1],outputRange:[.2,1]}),transform:[{translateX:content.interpolate({inputRange:[0,1],outputRange:[reduced?0:direction.current*14,0]})}]}]}>
+  <Animated.View {...(web?{dataSet:{gfAuthBody:mode}}:{})} style={[a.body,dense&&a.bodyDense,!web&&{opacity:content.interpolate({inputRange:[0,1],outputRange:[.2,1]}),transform:[{translateX:content.interpolate({inputRange:[0,1],outputRange:[reduced?0:direction.current*14,0]})}]}]}>
    <View style={{gap:dense?3:6}}><Text style={[a.title,compact&&{fontSize:30},dense&&a.titleDense]}>{mode==='register'?'Tạo tài khoản':mode==='reset'?'Quên mật khẩu?':'Chào mừng trở lại'}</Text><Text style={[a.sub,dense&&a.subDense]}>{mode==='register'?'Bắt đầu hành trình luyện tập của bạn.':mode==='reset'?'Nhập email để nhận liên kết đặt lại.':'Đăng nhập để tiếp tục hành trình của bạn.'}</Text></View>
    {mode==='register'&&<View style={[a.field,dense&&a.fieldDense]}><Text style={a.label}>Tên hiển thị</Text><View style={[a.fieldControl,dense&&a.controlDense]} {...webData('gfAuthInput')}><Icon type="user"/><TextInput accessibilityLabel="Tên hiển thị" autoComplete="name" style={[a.input,dense&&a.inputDense]} value={fields.name} onChangeText={v=>set('name',v)} editable={!blocked} maxLength={60} placeholder="Tên của bạn" placeholderTextColor={C.dim} returnKeyType="next" onSubmitEditing={()=>emailRef.current?.focus()}/></View></View>}
    <View style={[a.field,dense&&a.fieldDense]}><Text style={a.label}>Email</Text><View style={[a.fieldControl,dense&&a.controlDense]} {...webData('gfAuthInput')}><Icon type="email"/><TextInput ref={emailRef} accessibilityLabel="Email" autoComplete="email" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} style={[a.input,dense&&a.inputDense]} value={fields.email} onChangeText={v=>set('email',v)} editable={!blocked} placeholder="you@example.com" placeholderTextColor={C.dim} returnKeyType={mode==='reset'?'done':'next'} onSubmitEditing={()=>mode==='reset'?void submit():passwordRef.current?.focus()}/></View></View>

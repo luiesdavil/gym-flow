@@ -13,6 +13,7 @@ import AuthForm from './AuthForm';
 import AuthScreen from './AuthScreen';
 import SpiderBase,{SpiderBaseEntry} from './SpiderBase';
 import SpiderSense from './SpiderSense';
+import AgeGate from './AgeGate';
 import {carryGuest,guestHasTraining} from './guest-access';
 import StartupSplash from './StartupSplash';
 import {firebaseEnabled,firebaseProject,subscribeAuth,logout as firebaseLogout,verifyEmail,reloadFirebaseUser,requireAuth,type FirebaseUser} from './firebase-auth';
@@ -52,7 +53,8 @@ function AuthLink({logout=false}:{logout?:boolean}){
  return null;
 }
 function Avatar({name,size=42}:{name:string;size?:number}){return <View style={[s.avatar,{height:size,width:size,borderRadius:size/2}]}><Text style={{fontSize:size*.43,fontWeight:'900',color:C.white}}>{name.trim().slice(0,1).toUpperCase()||'G'}</Text></View>}
-export default function App(){
+export default function App(){return <AgeGate><GymFlow/></AgeGate>}
+function GymFlow(){
  const {width}=useWindowDimensions();const wide=width>=900, large=width>=1180;
  const [completedPulse,playCompletedPulse]=useActionPulse<{day:string;id:string}>();
  const [today,setToday]=useState(()=>key(new Date())); const [screen,setScreen]=useState<Screen>('dashboard');

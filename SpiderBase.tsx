@@ -42,7 +42,7 @@ function RoomHead({room,title}:{room:typeof rooms[number];title:string}){
  return <View style={s.roomHead}><View style={s.roomNumber}><Text style={s.numberText}>{room.number}</Text></View><View style={{flex:1,minWidth:0,gap:3}}><Text style={s.eyebrow}>{room.name.toUpperCase()}</Text><Text accessibilityRole="header" style={s.roomTitle}>{title}</Text></View>{width>=390&&<SignatureGlyph kind={room.kind} size={width>=680?45:35}/>}</View>
 }
 export function SpiderBaseEntry({onExplore,member}:{onExplore:()=>void;member:boolean}){
- return <View {...glass('panel')} style={s.entry}><SpiderWebAccent size={120} opacity={.19}/><View style={s.entryIcon}><SignatureGlyph kind="base" size={42}/></View><View style={{flex:1,minWidth:0,gap:4}}><Text style={s.eyebrow}>SPIDERBASE / ACCESS OPEN</Text><Text style={s.entryTitle}>{member?'Khám phá căn cứ của bạn':'Chào mừng đến SpiderBase'}</Text><Text style={s.small}>Tập luyện, mua sắm và tìm hiểu quyền lợi thành viên.</Text><Pressable accessibilityRole="button" accessibilityLabel="Khám phá ngay SpiderBase" onPress={onExplore} style={({pressed})=>[s.entryLink,pressed&&{opacity:.7}]}><Text style={s.link}>Khám phá ngay SpiderBase →</Text></Pressable></View></View>
+ return <View {...glass('panel')} style={s.entry}><SpiderWebAccent size={120} opacity={.19}/><View style={s.entryIcon}><SignatureGlyph kind="base" size={42}/></View><View style={{flex:1,minWidth:0,gap:4}}><Text style={s.eyebrow}>SPIDERBASE / ACCESS OPEN</Text><Text style={s.entryTitle}>{member?'Khám phá căn cứ của bạn':'Chào mừng đến SpiderBase'}</Text><Text style={s.small}>Dành cho người từ 18 tuổi trở lên. Tập luyện, mua sắm và tìm hiểu quyền lợi thành viên.</Text><Pressable accessibilityRole="button" accessibilityLabel="Khám phá ngay SpiderBase" onPress={onExplore} style={({pressed})=>[s.entryLink,pressed&&{opacity:.7}]}><Text style={s.link}>Khám phá ngay SpiderBase →</Text></Pressable></View></View>
 }
 export default function SpiderBase({member,authAvailable,onTrain,onShop,onGuest,onLogin,onRegister,onProfile,onJump}:Props){
  const {width}=useWindowDimensions(),wide=width>=900,columns=width>=680,reduced=useReducedMotion();
@@ -53,11 +53,11 @@ export default function SpiderBase({member,authAvailable,onTrain,onShop,onGuest,
  return <View onLayout={e=>{baseY.current=e.nativeEvent.layout.y}} style={s.root}>
   <Reveal><View {...glass('hero')} style={[s.hero,wide&&s.heroWide]}><ComicBackdrop variant="hero"/><SpiderWebAccent size={wide?230:145} opacity={.28}/>
    <View style={{flex:wide?1:undefined,minWidth:0,gap:12}}>
-    <View style={s.status}><View style={s.signal}/><Text style={s.statusText}>SPIDERBASE · CĂN CỨ MỞ</Text></View>
+    <View style={s.status}><View style={s.signal}/><Text style={s.statusText}>SPIDERBASE · CĂN CỨ 18+</Text></View>
     <Text accessibilityRole="header" style={[s.heroTitle,!wide&&{fontSize:width<360?36:43,lineHeight:width<360?39:45}]}>BUILD YOUR{'\n'}<Text style={{color:C.redLight}}>STRENGTH.</Text></Text>
     <Text style={s.heroCopy}>Find your flow. Căn cứ của những người không ngừng tiến bộ. Tập luyện theo cách của bạn, khám phá Gear Lab và mở khóa sức mạnh của sự kiên trì.</Text>
     <View style={s.actions}><Action label="Bắt đầu tập luyện" onPress={onTrain}/><Action label="Khám phá cửa hàng" secondary onPress={onShop}/></View>
-    <Text style={s.small}>Không cần tài khoản để trải nghiệm.</Text>
+    <Text style={s.small}>Dành riêng cho người từ 18 tuổi trở lên. Không cần tài khoản để trải nghiệm.</Text>
    </View>
    <View style={s.map}><MapArt size={wide?270:Math.min(165,width-100)}/><Text style={s.mapLabel}>SPIDER NETWORK / 04 ZONES</Text></View>
   </View></Reveal>

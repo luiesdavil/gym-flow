@@ -11,6 +11,6 @@ const indexPath='dist/index.html';
 let indexHtml=await readFile(indexPath,'utf8');
 if(!indexHtml.includes('id="gf-boot-splash"')){
  if(!indexHtml.includes('<div id="root"></div>'))throw Error('Expo root markup unavailable');
- indexHtml=indexHtml.replace('</head>',splashStyle+'</head>').replace('<div id="root"></div>','<div id="root">'+splashMarkup+'</div>');
+ indexHtml=indexHtml.replace('</head>','<meta name="description" content="GymFlow: nền tảng tập luyện và cửa hàng dành cho người từ 18 tuổi trở lên.">'+splashStyle+'</head>').replace('<div id="root"></div>','<div id="root">'+splashMarkup+'</div>');
  await writeFile(indexPath,indexHtml);
 }

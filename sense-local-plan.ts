@@ -57,7 +57,7 @@ export function createPlanBlueprint(plan:Plan):Blueprint{
  return {
   title:'Lịch minh họa '+plan.split+' · '+plan.days+' buổi/tuần · quỹ thời gian '+plan.minutes+' phút/buổi\n'+note,
   rows,
-  footer:'\n• Nghỉ: '+rest+'.\n\nBắt đầu nhẹ, khởi động, nghỉ đủ; ưu tiên kỹ thuật. Nếu phù hợp, thử 1–2 set nhẹ mỗi bài; không cần tập đến kiệt sức. Đây là mẫu để tham khảo, không phải giáo án cá nhân. Người dưới 18 tuổi nên tập dưới hướng dẫn phù hợp của người lớn/HLV. Dừng nếu có đau bất thường.\n\nBạn có thể hỏi tiếp: “chỉ có 30 phút tại nhà”. Chưa có dữ liệu nào được ghi vào lịch.'
+  footer:'\n• Nghỉ: '+rest+'.\n\nBắt đầu nhẹ, khởi động, nghỉ đủ; ưu tiên kỹ thuật. Nếu phù hợp, thử 1–2 set nhẹ mỗi bài; không cần tập đến kiệt sức. Đây là mẫu để tham khảo, không phải giáo án cá nhân. Chỉ dành cho người từ 18 tuổi trở lên. Dừng nếu có đau bất thường.\n\nBạn có thể hỏi tiếp: “chỉ có 30 phút tại nhà”. Chưa có dữ liệu nào được ghi vào lịch.'
  };
 }
 export function renderPlanRow(row:PlanRow,choices?:number[]):string{

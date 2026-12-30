@@ -44,7 +44,8 @@
     "test:sense": "node scripts/test-sense.mjs",
     "test:sense-ai": "node scripts/test-sense-ai.mjs",
     "test:sense-session": "node scripts/test-sense-session.mjs",
-    "test:sense-worker": "node scripts/test-sense-worker.mjs"
+    "test:sense-worker": "node scripts/test-sense-worker.mjs",
+    "test:age-gemini": "node scripts/test-age-gemini.mjs"
   },
   "private": true
 }

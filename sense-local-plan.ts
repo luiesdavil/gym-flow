@@ -1,25 +1,25 @@
 import {parseTrainingRequest,type TrainingRequest} from './sense-ai-request.ts';
 import {normalizeSearch} from './product-catalog.ts';
 import type {SenseReply} from './spider-sense.ts';
-type Plan=Extract<TrainingRequest,{kind:'plan'}>;
+export type Plan=Extract<TrainingRequest,{kind:'plan'}>;
 const weekdays=['T2','T3','T4','T5','T6','T7','CN'];
 type Group='Thân trên'|'Thân dưới'|'Toàn thân'|'Đẩy'|'Kéo'|'Chân'|'Phục hồi nhẹ';
 const movement:Record<Group,string[]>={
- 'Thân trên':['Chống đẩy nghiêng trên bề mặt chắc','Kéo dây kháng lực hoặc chèo nhẹ','Wall slide','Dead bug'],
- 'Thân dưới':['Squat xuống ghế','Glute bridge','Step-up thấp có điểm tựa','Calf raise có điểm tựa'],
- 'Toàn thân':['Squat xuống ghế','Chống đẩy nghiêng','Chèo dây nhẹ','Dead bug'],
- 'Đẩy':['Chống đẩy tường hoặc nghiêng','Wall slide','Chống đẩy hẹp nhẹ'],
- 'Kéo':['Chèo dây kháng lực nhẹ','Bird dog','Prone Y–T chậm'],
- 'Chân':['Squat xuống ghế','Glute bridge','Reverse lunge có điểm tựa','Calf raise có điểm tựa'],
+ 'Thân trên':['Chống đẩy nghiêng trên bề mặt chắc','Kéo dây kháng lực hoặc chèo nhẹ','Wall slide','Dead bug','Chống đẩy tường'],
+ 'Thân dưới':['Squat xuống ghế','Glute bridge','Step-up thấp có điểm tựa','Calf raise có điểm tựa','Bird dog'],
+ 'Toàn thân':['Squat xuống ghế','Chống đẩy nghiêng','Chèo dây nhẹ','Dead bug','Glute bridge'],
+ 'Đẩy':['Chống đẩy tường hoặc nghiêng','Wall slide','Chống đẩy hẹp nhẹ','Dead bug'],
+ 'Kéo':['Chèo dây kháng lực nhẹ','Bird dog','Prone Y–T chậm','Wall slide'],
+ 'Chân':['Squat xuống ghế','Glute bridge','Reverse lunge có điểm tựa','Calf raise có điểm tựa','Step-up thấp có điểm tựa'],
  'Phục hồi nhẹ':['Đi bộ thoải mái','Vận động khớp nhẹ']
 };
 const gym:Partial<Record<Group,string[]>>={
- 'Thân trên':['Dumbbell press nhẹ','Seated row nhẹ','Lat pulldown nhẹ','Dead bug'],
- 'Thân dưới':['Goblet squat nhẹ','Leg curl nhẹ','Calf raise','Glute bridge'],
- 'Toàn thân':['Goblet squat nhẹ','Dumbbell press nhẹ','Seated row nhẹ','Dead bug'],
- 'Đẩy':['Dumbbell press nhẹ','Wall slide','Triceps pushdown nhẹ'],
- 'Kéo':['Seated row nhẹ','Lat pulldown nhẹ','Face pull nhẹ'],
- 'Chân':['Goblet squat nhẹ','Leg curl nhẹ','Calf raise','Glute bridge']
+ 'Thân trên':['Dumbbell press nhẹ','Seated row nhẹ','Lat pulldown nhẹ','Dead bug','Wall slide'],
+ 'Thân dưới':['Goblet squat nhẹ','Leg curl nhẹ','Calf raise','Glute bridge','Step-up thấp có điểm tựa'],
+ 'Toàn thân':['Goblet squat nhẹ','Dumbbell press nhẹ','Seated row nhẹ','Dead bug','Glute bridge'],
+ 'Đẩy':['Dumbbell press nhẹ','Wall slide','Triceps pushdown nhẹ','Dead bug'],
+ 'Kéo':['Seated row nhẹ','Lat pulldown nhẹ','Face pull nhẹ','Bird dog'],
+ 'Chân':['Goblet squat nhẹ','Leg curl nhẹ','Calf raise','Glute bridge','Step-up thấp có điểm tựa']
 };
 const schedule:Record<number,number[]>={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,3,4,5],6:[0,1,2,3,4,5]};
 function groups(plan:Plan):Group[]{
@@ -42,16 +42,30 @@ export function localPlanRequest(raw:string,previous?:TrainingRequest):Plan|null
  if(!previous&&!/\b(?:upper lower|full body|toan than|push pull legs|ppl|[2-6]\s*(?:buoi|ngay)|\d{2,3}\s*phut|nguoi ban|tai nha|phong gym)\b/.test(q))return null;
  return req;
 }
-export function describeLocalPlan(plan:Plan):SenseReply{
+export type PlanRow={day:string;group:Group;options:string[];count:number};
+export type Blueprint={title:string;rows:PlanRow[];footer:string};
+export function createPlanBlueprint(plan:Plan):Blueprint{
  const sessions=groups(plan);let days=schedule[plan.days]??schedule[3];
  if((plan.split==='Full Body'||plan.split==='Linh hoạt')&&plan.days===4)days=[0,1,2,4];
  if((plan.split==='Full Body'||plan.split==='Linh hoạt')&&plan.days===5)days=[0,1,2,3,4];
  const exercises=plan.minutes<=30?3:4,rest=weekdays.filter((_,i)=>!days.includes(i)).join(', ');
  const note=plan.split==='Push/Pull/Legs'&&plan.days===2?'Với 2 buổi, mẫu ưu tiên toàn thân thay cho PPL để phân bố nhóm cơ.\n':'';
- const rows=sessions.map((g,i)=>{
-  const options=(plan.equipment==='Phòng gym'?gym[g]:undefined)??movement[g];
-  if(g==='Phục hồi nhẹ')return '• '+weekdays[days[i]]+' · '+g+': '+options.join('; ')+'.';
-  return '• '+weekdays[days[i]]+' · '+g+': '+options.slice(0,exercises).join('; ')+'.';
+ const rows=sessions.map((group,i)=>{
+  const options=(plan.equipment==='Phòng gym'?gym[group]:undefined)??movement[group];
+  return {day:weekdays[days[i]],group,options,count:group==='Phục hồi nhẹ'?options.length:Math.min(options.length,exercises)};
  });
- return {text:'Lịch minh họa '+plan.split+' · '+plan.days+' buổi/tuần · '+'quỹ thời gian '+plan.minutes+' phút/buổi\n'+note+rows.join('\n')+'\n• Nghỉ: '+rest+'.\n\nBắt đầu nhẹ, khởi động, nghỉ đủ; ưu tiên kỹ thuật. Nếu phù hợp, thử 1–2 set nhẹ mỗi bài; không cần tập đến kiệt sức. Đây là mẫu để tham khảo, không phải giáo án cá nhân. Người dưới 18 tuổi nên tập dưới hướng dẫn phù hợp của người lớn/HLV. Dừng nếu có đau bất thường.\n\nBạn có thể hỏi tiếp: “chỉ có 30 phút tại nhà”. Chưa có dữ liệu nào được ghi vào lịch.',action:{screen:'calendar',label:'Mở Tập luyện'}};
+ return {
+  title:'Lịch minh họa '+plan.split+' · '+plan.days+' buổi/tuần · quỹ thời gian '+plan.minutes+' phút/buổi\n'+note,
+  rows,
+  footer:'\n• Nghỉ: '+rest+'.\n\nBắt đầu nhẹ, khởi động, nghỉ đủ; ưu tiên kỹ thuật. Nếu phù hợp, thử 1–2 set nhẹ mỗi bài; không cần tập đến kiệt sức. Đây là mẫu để tham khảo, không phải giáo án cá nhân. Người dưới 18 tuổi nên tập dưới hướng dẫn phù hợp của người lớn/HLV. Dừng nếu có đau bất thường.\n\nBạn có thể hỏi tiếp: “chỉ có 30 phút tại nhà”. Chưa có dữ liệu nào được ghi vào lịch.'
+ };
+}
+export function renderPlanRow(row:PlanRow,choices?:number[]):string{
+ const ids=choices??Array.from({length:row.count},(_,i)=>i);
+ if(ids.length!==row.count||new Set(ids).size!==ids.length||ids.some(i=>!Number.isInteger(i)||i<0||i>=row.options.length))throw Error('Invalid exercise selection');
+ return '• '+row.day+' · '+row.group+': '+ids.map(i=>row.options[i]).join('; ')+'.';
+}
+export function describeLocalPlan(plan:Plan):SenseReply{
+ const b=createPlanBlueprint(plan);
+ return {text:b.title+b.rows.map(r=>renderPlanRow(r)).join('\n')+b.footer,action:{screen:'calendar',label:'Mở Tập luyện'}};
 }

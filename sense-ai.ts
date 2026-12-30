@@ -1,35 +1,23 @@
 import {senseAiConfig} from './sense-ai-config';
-import {trainingPrompt,TRAINING_SYSTEM,type TrainingRequest} from './sense-ai-request';
+import type {Plan} from './sense-local-plan';
 import {requireAuth} from './firebase-auth';
 import {Platform} from 'react-native';
-export const aiPilotAvailable=Platform.OS==='web'&&senseAiConfig.enabled&&!!senseAiConfig.siteKey&&typeof window!=='undefined'&&['gymflow-d6737.web.app','gymflow-d6737.firebaseapp.com'].includes(window.location.hostname);
-let prepared:Promise<import('firebase/ai').GenerativeModel>|undefined;
+import {readSenseStream} from './sense-ai-stream';
+export const aiPilotAvailable=Platform.OS==='web'&&senseAiConfig.enabled&&!!senseAiConfig.siteKey&&!!senseAiConfig.endpoint&&typeof window!=='undefined'&&['gymflow-d6737.web.app','gymflow-d6737.firebaseapp.com'].includes(window.location.hostname);
 let checkInstance:import('firebase/app-check').AppCheck|undefined;
-async function prepare(){
+/** Only public enum/numeric plan fields. No Firebase user token, uid, personal data, history, or raw chat. */
+export async function streamTraining(plan:Plan,onText:(text:string)=>void,signal:AbortSignal){
  if(!aiPilotAvailable)throw Error('AI_NOT_CONFIGURED');
- const auth=requireAuth();
- // No anonymous sign-in: the guest stays in its existing local-data namespace.
- if(auth.app.options.projectId!=='gymflow-d6737')throw Error('AI_PROJECT_MISMATCH');
- if(!prepared)prepared=(async()=>{
-  const check=await import('firebase/app-check'),ai=await import('firebase/ai');
-  // Production attestation only; no debug token or unprotected API key.
-  checkInstance??=check.initializeAppCheck(auth.app,{provider:new check.ReCaptchaEnterpriseProvider(senseAiConfig.siteKey),isTokenAutoRefreshEnabled:false});
-  await check.getToken(checkInstance,false);
-  const service=ai.getAI(auth.app,{backend:new ai.GoogleAIBackend(),useLimitedUseAppCheckTokens:true});
-  return ai.getGenerativeModel(service,{model:senseAiConfig.model,systemInstruction:TRAINING_SYSTEM,generationConfig:{maxOutputTokens:1200,thinkingConfig:{thinkingLevel:ai.ThinkingLevel.MINIMAL}}});
- })().catch(err=>{prepared=undefined;throw err});
- return prepared;
-}
-/** The caller supplies only enum/numeric public training attributes, never raw chat. */
-export async function streamTraining(request:TrainingRequest,onText:(text:string)=>void,signal:AbortSignal){
- const safe=trainingPrompt(request),uid=requireAuth().currentUser?.uid,model=await prepare();
- if(signal.aborted||requireAuth().currentUser?.uid!==uid)throw Error('AI_CANCELLED');
- const result=await model.generateContentStream(safe,{signal,timeout:45000});
- const completion=result.response.then(response=>({response}),error=>({error}));
- // Observe both SDK promises: malformed/aborted streams can reject both.
- let text='';
- for await(const chunk of result.stream){if(signal.aborted||requireAuth().currentUser?.uid!==uid)throw Error('AI_CANCELLED');const segment=chunk.text();if(segment){text+=segment;onText(text)}}
- const outcome=await completion;if('error' in outcome)throw outcome.error;const final=outcome.response;
- if(signal.aborted||requireAuth().currentUser?.uid!==uid)throw Error('AI_CANCELLED');
- const finalText=final.text()||text;if(!finalText.trim())throw Error('AI_EMPTY');onText(finalText);return finalText;
+ const auth=requireAuth(),uid=auth.currentUser?.uid;if(auth.app.options.projectId!=='gymflow-d6737')throw Error('PROJECT_MISMATCH');
+ const check=await import('firebase/app-check');
+ checkInstance??=check.initializeAppCheck(auth.app,{provider:new check.ReCaptchaEnterpriseProvider(senseAiConfig.siteKey),isTokenAutoRefreshEnabled:false});
+ const {token}=await check.getToken(checkInstance,false);
+ if(signal.aborted||auth.currentUser?.uid!==uid)throw Error('AI_CANCELLED');
+ const controller=new AbortController(),abort=()=>controller.abort();signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort();
+ const timer=setTimeout(abort,45000);
+ try{
+  const response=await fetch(senseAiConfig.endpoint,{method:'POST',credentials:'omit',cache:'no-store',signal:controller.signal,headers:{'Content-Type':'application/json','X-Firebase-AppCheck':token},body:JSON.stringify({version:1,plan})});
+  if(!response.ok||!response.body||!response.headers.get('content-type')?.includes('application/x-ndjson'))throw Error('AI_UNAVAILABLE');
+  return await readSenseStream(response.body,onText,()=>!controller.signal.aborted&&auth.currentUser?.uid===uid);
+ }finally{clearTimeout(timer);signal.removeEventListener('abort',abort)}
 }

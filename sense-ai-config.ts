@@ -1,3 +1,3 @@
-// Public application metadata only. Never place a Gemini API key here.
-// Enable this only after free billing, production App Check and provider access are verified.
-export const senseAiConfig={enabled:false,siteKey:'6Lco2FMuAAAAAJoGme1q_O53lNoHPhwR1OOot8j7',model:'gemini-3.5-flash-lite'} as const;
+// Public metadata only. Never store API keys or service credentials in the web app.
+// Enable after the Workers Free account, real model, protected request and live endpoint are verified.
+export const senseAiConfig={enabled:false,siteKey:'6Lco2FMuAAAAAJoGme1q_O53lNoHPhwR1OOot8j7',endpoint:''} as const;

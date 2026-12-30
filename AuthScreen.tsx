@@ -51,11 +51,12 @@ export default function AuthScreen({onSignedIn,onGuest,initialMode='login',allow
  <View style={s.scene}>
  {phase!=='open'&&<Animated.View pointerEvents={landingActive?'auto':'none'} accessibilityElementsHidden={!landingActive} importantForAccessibility={landingActive?'auto':'no-hide-descendants'} aria-hidden={!landingActive} {...motionData('landing')} style={[s.sceneLayer,s.landing,{opacity:web?1:landingOpacity}]}>
   <Animated.View {...motionData('zoom')} style={[s.landingCenter,!web&&{transform:[{scale:landingScale}]}]}>
-   <View style={s.landingEmblem}><SpinSpider size={landingLogoSize} paused={moving}/></View>
+   <View testID="auth-landing-emblem" style={s.landingEmblem}><SpinSpider size={landingLogoSize} paused={moving}/></View>
    <Text style={[s.landingName,{fontSize:Math.min(58,Math.max(34,width*.095))}]}>GYM<Text style={{color:C.red}}>FLOW</Text></Text>
    <Text style={s.landingMotto}>NEVER GIVE UP.</Text>
   </Animated.View>
   <Pressable accessibilityRole="button" accessibilityLabel="Mở đăng nhập / đăng ký" accessibilityHint="Hiển thị menu tài khoản" disabled={!landingActive} onPress={()=>changeScene(true)} {...glass('control')} style={({pressed})=>[s.accountButton,wide&&{top:24,right:32},pressed&&{opacity:.75}]}><NavGlyph type="profile" color={C.white} size={24}/></Pressable>
+  {returnToApp&&<Pressable accessibilityRole="button" accessibilityLabel="Về GymFlow với tư cách khách" disabled={!landingActive} onPress={onGuest} {...glass('control')} style={({pressed})=>[s.returnButton,wide&&{bottom:24},pressed&&{opacity:.72}]}><Text style={s.returnText}>← Về GymFlow</Text></Pressable>}
  </Animated.View>}
  {phase!=='closed'&&<Animated.View pointerEvents={formActive?'auto':'none'} accessibilityElementsHidden={!formActive} importantForAccessibility={formActive?'auto':'no-hide-descendants'} aria-hidden={!formActive} {...motionData('form')} style={[s.sceneLayer,{opacity:web?1:mix}]}>
  <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
@@ -69,7 +70,7 @@ export default function AuthScreen({onSignedIn,onGuest,initialMode='login',allow
    <View testID="auth-emblem-fixed" style={[s.mobileEmblem,{width:short?53:72,minHeight:veryShort?36:short?58:78}]}><SpinSpider size={veryShort?32:short?47:compact?65:72} paused={moving}/></View>
  </View>}
  <ScrollView testID="auth-form-scroll" {...(web?{dataSet:{gfAuthFormScroll:'true'}}:{})} style={[s.formScroll,wide?{width:formWidth,flexBasis:formWidth,flexGrow:0,flexShrink:0,height:'100%'}:{flex:1}]} contentInsetAdjustmentBehavior="automatic" showsVerticalScrollIndicator={web} showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS==='ios'?'interactive':'on-drag'} contentContainerStyle={[s.formScrollContent,wide&&{paddingHorizontal:5,paddingVertical:short?8:16},!wide&&{paddingHorizontal:compact?12:18,paddingVertical:short?7:12}]}>
- <Animated.View {...motionData(wide?'slide-x':'slide-y')} style={[s.formColumn,!web&&{transform:wide?[{translateX:formOffset}]:[{translateY:formOffset}]}]}><AuthForm onSignedIn={onSignedIn} onGuest={onGuest} onClose={returnToApp?onGuest:()=>changeScene(false)} initialMode={initialMode} allowGuestImport={allowGuestImport} inactive={!formActive} compact={!wide} dense={dense} short={short}/></Animated.View>
+ <Animated.View {...motionData(wide?'slide-x':'slide-y')} style={[s.formColumn,!web&&{transform:wide?[{translateX:formOffset}]:[{translateY:formOffset}]}]}><AuthForm onSignedIn={onSignedIn} onGuest={onGuest} onClose={()=>changeScene(false)} initialMode={initialMode} allowGuestImport={allowGuestImport} inactive={!formActive} compact={!wide} dense={dense} short={short}/></Animated.View>
  </ScrollView>
  </View></KeyboardAvoidingView></Animated.View>}
  </View>
@@ -85,6 +86,7 @@ const s=StyleSheet.create({
  landingEmblem:{alignItems:'center',justifyContent:'center'},
  landingName:{fontWeight:'900',letterSpacing:-1.6,color:C.white,textAlign:'center',textShadowColor:'#000',textShadowOffset:{width:0,height:3},textShadowRadius:13},
  landingMotto:{color:C.white,fontSize:15,fontWeight:'800',letterSpacing:3,textAlign:'center',textShadowColor:'#000',textShadowOffset:{width:0,height:2},textShadowRadius:9},
+ returnButton:{position:'absolute',bottom:14,alignSelf:'center',minHeight:44,paddingHorizontal:16,paddingVertical:10,borderRadius:13,borderWidth:1,borderColor:'#7D344A',backgroundColor:'rgba(12,13,18,.84)',justifyContent:'center',alignItems:'center',zIndex:5},returnText:{color:C.white,fontSize:14,fontWeight:'800'},
  accountButton:{position:'absolute',top:14,right:16,width:50,height:50,borderRadius:16,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(12,13,18,.78)',borderColor:'#9A3349',borderWidth:1,zIndex:5},
  layout:{flex:1,minHeight:0,width:'100%',maxWidth:1340,alignSelf:'center'},
  desktopLayout:{flexDirection:'row',alignItems:'center',gap:28},mobileLayout:{alignItems:'stretch'},

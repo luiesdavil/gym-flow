@@ -205,3 +205,6 @@ Dùng Firebase CLI (`npm install -g firebase-tools`) và tài khoản Google có
 ### V30.1 – Responsive account form
 - The existing city backdrop, logo and motto now occupy a fixed artwork region. Only the account form scrolls, so its height or validation errors cannot push the emblem off-screen.
 - Short desktop/mobile viewports use a narrower, denser card with readable fields and the same optional guest-data consent. Login, registration, reset and guest return retain existing functionality.
+
+### V30.2 – Cinematic account menu
+- Closing the authentication menu with X restores the full-screen logo/motto and account icon. The icon reopens the compact form with cleared credentials. A separate “Về GymFlow” button returns guests to their prior screen without losing local data. Initial public access remains unchanged.

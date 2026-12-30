@@ -8,7 +8,8 @@ let checkInstance:import('firebase/app-check').AppCheck|undefined;
 async function prepare(){
  if(!aiPilotAvailable)throw Error('AI_NOT_CONFIGURED');
  const auth=requireAuth();
- if(!auth.currentUser||auth.app.options.projectId!=='gymflow-d6737')throw Error('AI_AUTH_REQUIRED');
+ // No anonymous sign-in: the guest stays in its existing local-data namespace.
+ if(auth.app.options.projectId!=='gymflow-d6737')throw Error('AI_PROJECT_MISMATCH');
  if(!prepared)prepared=(async()=>{
   const check=await import('firebase/app-check'),ai=await import('firebase/ai');
   // Production attestation only; no debug token or unprotected API key.
@@ -22,11 +23,13 @@ async function prepare(){
 /** The caller supplies only enum/numeric public training attributes, never raw chat. */
 export async function streamTraining(request:TrainingRequest,onText:(text:string)=>void,signal:AbortSignal){
  const safe=trainingPrompt(request),uid=requireAuth().currentUser?.uid,model=await prepare();
- if(signal.aborted||!uid||requireAuth().currentUser?.uid!==uid)throw Error('AI_CANCELLED');
+ if(signal.aborted||requireAuth().currentUser?.uid!==uid)throw Error('AI_CANCELLED');
  const result=await model.generateContentStream(safe,{signal,timeout:45000});
+ const completion=result.response.then(response=>({response}),error=>({error}));
+ // Observe both SDK promises: malformed/aborted streams can reject both.
  let text='';
- for await(const chunk of result.stream){if(signal.aborted)throw Error('AI_CANCELLED');const segment=chunk.text();if(segment){text+=segment;onText(text)}}
- const final=await result.response;
- if(signal.aborted)throw Error('AI_CANCELLED');
+ for await(const chunk of result.stream){if(signal.aborted||requireAuth().currentUser?.uid!==uid)throw Error('AI_CANCELLED');const segment=chunk.text();if(segment){text+=segment;onText(text)}}
+ const outcome=await completion;if('error' in outcome)throw outcome.error;const final=outcome.response;
+ if(signal.aborted||requireAuth().currentUser?.uid!==uid)throw Error('AI_CANCELLED');
  const finalText=final.text()||text;if(!finalText.trim())throw Error('AI_EMPTY');onText(finalText);return finalText;
 }

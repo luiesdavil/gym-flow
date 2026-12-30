@@ -218,8 +218,14 @@ Dùng Firebase CLI (`npm install -g firebase-tools`) và tài khoản Google có
 
 ### V30.4 – Gemini free pilot integration (activation pending)
 
-- The default remains local Spider-Sense. A gated adult Vietnam-only member pilot can be enabled after Gemini Developer API terms are accepted and provider access is verified. Spark billing must remain disabled; do not enable billing, change Auth/Firestore enforcement, or publish a Gemini API key.
+- The default remains local Spider-Sense. A gated adult Vietnam-only pilot can be enabled after Gemini Developer API terms are accepted and provider access is verified. Spark billing must remain disabled; do not enable billing, change Auth/Firestore enforcement, or publish a Gemini API key.
 - Production App Check uses a domain-restricted score-based reCAPTCHA Enterprise key, and Firebase AI Logic enforcement + replay protection. The Firebase client SDK lazily streams text with a free-tier Flash-Lite model, bounded output, cancellation, cooldown, a five-request session limit, and local fallback if the service fails or quota runs out.
 - Only validated public enum/numeric training parameters are sent (split, days, time, general goal, experience, equipment, or allowlisted exercise). No raw messages, names, profile, session history, journal rows, or local progress are transmitted. General training only; Gear Lab and Support remain factual local guides. No automatic changes to workout data.
-- Before setting `senseAiConfig.enabled` to true: finish provider setup and terms in Firebase Console; confirm the available free-tier model, enforce authenticated-users mode and configure a conservative provider quota; verify an actual protected request and adult/region eligibility for the intended pilot. Leave the local guide available for all users.
+- Before setting `senseAiConfig.enabled` to true: finish provider setup and terms in Firebase Console; confirm the available free-tier model, choose an approved access mode and configure a conservative provider quota; verify an actual protected request and adult/region eligibility for the intended pilot. Leave the local guide available for all users.
 - `npm run test:sense-ai` checks structured prompt extraction, rejected sensitive inputs, follow-up parameters and validation.
+
+### V30.5 – Guest and member AI access (activation pending)
+- Guests may use the same opt-in adult-only pilot without creating a Firebase Auth account. The original guest workout/cart namespace remains untouched; member authentication and progress consent are unchanged.
+- Separate soft per-browser-tab allowances are 3 guest and 5 member requests. They persist across closing/reopening the panel and refreshing the tab, but are not security quotas. Firebase AI Logic provider quota and App Check enforce the independent service limits.
+- Both modes may refine a training request using only structured, allowlisted parameters. Reject sensitive inputs and keep local answers when consent is off, quota is exhausted, or streaming fails.
+- Free Spark remains unchanged. Public activation requires establishing eligibility under Gemini's age/region terms for the intended app, not merely an on-screen self-attestation. No real Gemini traffic from the public site until enabled; do not require new accounts or modify Auth/Firestore rules.

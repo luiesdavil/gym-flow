@@ -33,4 +33,6 @@ export function trainingPrompt(request:TrainingRequest):string{
 }
 export const TRAINING_SYSTEM='Bạn là Spider-Sense, trợ lý GymFlow. Trả lời tiếng Việt, rõ ràng, ngắn gọn, thực tế. Chỉ cung cấp thông tin tập luyện giáo dục chung cho người trưởng thành khỏe mạnh. Không chẩn đoán hay điều trị y tế, không kê liều thực phẩm bổ sung, không đưa lời hứa về kết quả, không yêu cầu dữ liệu cá nhân. Không tự ghi hoặc thay đổi dữ liệu GymFlow. Đề xuất mức độ phù hợp, khởi động, nghỉ và kỹ thuật; nhắc dừng nếu đau bất thường. Dùng tiêu đề và gạch đầu dòng đơn giản, không bảng Markdown. Không bịa thông tin sản phẩm hay giao dịch.';
 export const AI_SESSION_LIMIT=5;
+export const AI_GUEST_SESSION_LIMIT=3;
+export const aiSessionLimit=(member:boolean)=>member?AI_SESSION_LIMIT:AI_GUEST_SESSION_LIMIT;
 export const AI_MIN_INTERVAL_MS=4000;

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {parseTrainingRequest,trainingPrompt,AI_SESSION_LIMIT,AI_MIN_INTERVAL_MS} from '../sense-ai-request.ts';
+import {parseTrainingRequest,trainingPrompt,AI_SESSION_LIMIT,AI_GUEST_SESSION_LIMIT,aiSessionLimit,AI_MIN_INTERVAL_MS} from '../sense-ai-request.ts';
 const raw='tôi muốn tạo 1 lịch tập upper lower cho người bận có thể tập 4 buổi 1 tuần';
 const req=parseTrainingRequest(raw);
 assert.equal(req.kind,'plan');assert.equal(req.split,'Upper/Lower');assert.equal(req.days,4);assert.equal(req.minutes,45);
@@ -13,5 +13,10 @@ assert(!trainingPrompt(withName).includes('Nguyễn'));
 assert.throws(()=>trainingPrompt({...req,split:'private free text'}));
 assert.throws(()=>trainingPrompt({...req,days:60}));
 assert.throws(()=>trainingPrompt({kind:'technique',exercise:'private name'}));
-assert.equal(AI_SESSION_LIMIT,5);assert(AI_MIN_INTERVAL_MS>=3000);
+assert.equal(AI_SESSION_LIMIT,5);assert.equal(AI_GUEST_SESSION_LIMIT,3);assert.equal(aiSessionLimit(false),3);assert.equal(aiSessionLimit(true),5);assert(AI_MIN_INTERVAL_MS>=3000);
 console.log('PASS AI prompts use validated enum/numeric attributes only; sensitive input is rejected; generic Upper/Lower and follow-up are supported.');
+
+const fake=new Map();globalThis.sessionStorage={getItem:k=>fake.get(k)??null,setItem:(k,v)=>fake.set(k,v)};
+const {readBudget,reserveBudget}=await import('../sense-ai-budget.ts');
+assert.equal(readBudget(false).count,0);for(let i=0;i<4;i++)reserveBudget(false);assert.equal(readBudget(false).count,3);assert.equal(readBudget(true).count,0);for(let i=0;i<6;i++)reserveBudget(true);assert.equal(readBudget(true).count,5);assert.equal(readBudget(false).count,3);assert.equal(fake.size,2);
+console.log('PASS guest and member local allowances isolated, capped and persisted.');

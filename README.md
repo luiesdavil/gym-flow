@@ -201,3 +201,7 @@ Dùng Firebase CLI (`npm install -g firebase-tools`) và tài khoản Google có
 - On deliberate guest login/registration, demo cart quantities are merged using the maximum per item, avoiding repeat-login inflation. A new-account registration offers an unchecked opt-in to copy guest plans, journal, routines and goals; existing member rows win collisions and the original guest snapshot stays unchanged. Existing-account login never imports guest workouts.
 - Checkout, payment, shipping, returns, order history and member promotions are explicitly marked not yet implemented. No payment gateway or Firestore rule changes in this release.
 - `npm run test:access` checks copy consent, UID-local snapshot preservation and idempotence.
+
+### V30.1 – Responsive account form
+- The existing city backdrop, logo and motto now occupy a fixed artwork region. Only the account form scrolls, so its height or validation errors cannot push the emblem off-screen.
+- Short desktop/mobile viewports use a narrower, denser card with readable fields and the same optional guest-data consent. Login, registration, reset and guest return retain existing functionality.

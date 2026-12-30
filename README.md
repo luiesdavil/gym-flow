@@ -208,3 +208,10 @@ Dùng Firebase CLI (`npm install -g firebase-tools`) và tài khoản Google có
 
 ### V30.2 – Cinematic account menu
 - Closing the authentication menu with X restores the full-screen logo/motto and account icon. The icon reopens the compact form with cleared credentials. A separate “Về GymFlow” button returns guests to their prior screen without losing local data. Initial public access remains unchanged.
+
+### V30.3 – Spider-Sense chat preview
+
+- User-opened, responsive chat panel with Training, Gear Lab and Support modes, suggested questions and navigation shortcuts. No automatic popups or network-based AI.
+- Rule-based replies are openly labeled demo; prices and labels come from the existing catalog, checkout remains unavailable, and unknown requests have an honest fallback. No medical/personalized supplement advice.
+- No conversation data is persisted or transmitted. Guest progress is not accessed. Members may explicitly allow only a weekly aggregate; permission resets and personal summaries are removed when the chat is closed or permission is revoked. Account switching resets the chat.
+- `npm run test:sense` checks routing, privacy gates, demo facts and safe fallback. Real generative AI and server-side security/rate limiting are future work.

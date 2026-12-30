@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {parseTrainingRequest,trainingPrompt,AI_SESSION_LIMIT,AI_MIN_INTERVAL_MS} from '../sense-ai-request.ts';
+const raw='tôi muốn tạo 1 lịch tập upper lower cho người bận có thể tập 4 buổi 1 tuần';
+const req=parseTrainingRequest(raw);
+assert.equal(req.kind,'plan');assert.equal(req.split,'Upper/Lower');assert.equal(req.days,4);assert.equal(req.minutes,45);
+const prompt=trainingPrompt(req);assert(prompt.includes('4 buổi/tuần'));assert(prompt.includes('Upper/Lower'));assert(!prompt.includes(raw));
+const follow=parseTrainingRequest('chỉ có 30 phút tại nhà',req);assert.equal(follow.days,4);assert.equal(follow.minutes,30);assert.equal(follow.equipment,'Tại nhà');
+assert.equal(parseTrainingRequest('lập lịch full body 3 buổi').split,'Full Body');
+assert.equal(parseTrainingRequest('cách tập squat?').exercise,'squat');
+for(const q of ['tôi 17 tuổi, lập lịch tập','tôi bị đau khớp muốn tập upper lower','email me@example.test tạo lịch tập','có thai tập full body','nhật ký của tôi 3 buổi','dùng creatine bao nhiêu','xem tiến độ của tôi'])assert.equal(parseTrainingRequest(q),null,q);
+const withName=parseTrainingRequest('tạo lịch tập upper lower 4 buổi cho Nguyễn Văn Bí Mật');
+assert(!trainingPrompt(withName).includes('Nguyễn'));
+assert.throws(()=>trainingPrompt({...req,split:'private free text'}));
+assert.throws(()=>trainingPrompt({...req,days:60}));
+assert.throws(()=>trainingPrompt({kind:'technique',exercise:'private name'}));
+assert.equal(AI_SESSION_LIMIT,5);assert(AI_MIN_INTERVAL_MS>=3000);
+console.log('PASS AI prompts use validated enum/numeric attributes only; sensitive input is rejected; generic Upper/Lower and follow-up are supported.');

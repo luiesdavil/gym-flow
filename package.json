@@ -41,7 +41,8 @@
     "preweb": "node scripts/prepare-showcase.mjs public",
     "test:showcase": "node scripts/test-showcase.mjs",
     "test:access": "node scripts/test-access.mjs",
-    "test:sense": "node scripts/test-sense.mjs"
+    "test:sense": "node scripts/test-sense.mjs",
+    "test:sense-ai": "node scripts/test-sense-ai.mjs"
   },
   "private": true
 }

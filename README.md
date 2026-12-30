@@ -215,3 +215,11 @@ Dùng Firebase CLI (`npm install -g firebase-tools`) và tài khoản Google có
 - Rule-based replies are openly labeled demo; prices and labels come from the existing catalog, checkout remains unavailable, and unknown requests have an honest fallback. No medical/personalized supplement advice.
 - No conversation data is persisted or transmitted. Guest progress is not accessed. Members may explicitly allow only a weekly aggregate; permission resets and personal summaries are removed when the chat is closed or permission is revoked. Account switching resets the chat.
 - `npm run test:sense` checks routing, privacy gates, demo facts and safe fallback. Real generative AI and server-side security/rate limiting are future work.
+
+### V30.4 – Gemini free pilot integration (activation pending)
+
+- The default remains local Spider-Sense. A gated adult Vietnam-only member pilot can be enabled after Gemini Developer API terms are accepted and provider access is verified. Spark billing must remain disabled; do not enable billing, change Auth/Firestore enforcement, or publish a Gemini API key.
+- Production App Check uses a domain-restricted score-based reCAPTCHA Enterprise key, and Firebase AI Logic enforcement + replay protection. The Firebase client SDK lazily streams text with a free-tier Flash-Lite model, bounded output, cancellation, cooldown, a five-request session limit, and local fallback if the service fails or quota runs out.
+- Only validated public enum/numeric training parameters are sent (split, days, time, general goal, experience, equipment, or allowlisted exercise). No raw messages, names, profile, session history, journal rows, or local progress are transmitted. General training only; Gear Lab and Support remain factual local guides. No automatic changes to workout data.
+- Before setting `senseAiConfig.enabled` to true: finish provider setup and terms in Firebase Console; confirm the available free-tier model, enforce authenticated-users mode and configure a conservative provider quota; verify an actual protected request and adult/region eligibility for the intended pilot. Leave the local guide available for all users.
+- `npm run test:sense-ai` checks structured prompt extraction, rejected sensitive inputs, follow-up parameters and validation.

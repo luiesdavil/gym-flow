@@ -39,7 +39,8 @@
     "test:hosting": "node scripts/test-hosting.mjs",
     "build:firebase": "expo export -p web && node scripts/prepare-showcase.mjs && node scripts/prepare-web.mjs",
     "preweb": "node scripts/prepare-showcase.mjs public",
-    "test:showcase": "node scripts/test-showcase.mjs"
+    "test:showcase": "node scripts/test-showcase.mjs",
+    "test:access": "node scripts/test-access.mjs"
   },
   "private": true
 }

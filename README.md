@@ -194,3 +194,10 @@ Dùng Firebase CLI (`npm install -g firebase-tools`) và tài khoản Google có
 - Replaced the NutraBio photo frame and heavy 3D stage with one integrated dark studio card: subtle spotlight, thin orbital floor guide, small spider-web motif and segmented photo/3D controls.
 - The supplied photo is unchanged on disk; a static SVG silhouette clips only the white backdrop, preserving the printed label. Catalog and cart thumbnails share this presentation.
 - The product info and purchase footer stay intact. No new animation, dependency, 3D model or model runtime is loaded before the user selects 3D.
+
+### V30 – SpiderBase Universe
+- Five-tab navigation on desktop/mobile with public About / SpiderBase. Four stations, quick jump shortcuts, opt-in information popup and once-per-section scroll reveal with reduced-motion support. Dashboard links directly to SpiderBase.
+- Visitors enter the dashboard without a login prompt; workouts, journal, profile and demo cart remain available locally. Login/registration are explicit, and only authenticated Firebase members sync.
+- On deliberate guest login/registration, demo cart quantities are merged using the maximum per item, avoiding repeat-login inflation. A new-account registration offers an unchecked opt-in to copy guest plans, journal, routines and goals; existing member rows win collisions and the original guest snapshot stays unchanged. Existing-account login never imports guest workouts.
+- Checkout, payment, shipping, returns, order history and member promotions are explicitly marked not yet implemented. No payment gateway or Firestore rule changes in this release.
+- `npm run test:access` checks copy consent, UID-local snapshot preservation and idempotence.

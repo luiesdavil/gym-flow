@@ -3,10 +3,10 @@ import {AccessibilityInfo,Animated,Easing,Platform,Pressable,StyleSheet,Text,Vie
 import {SPIDER as C,SpiderMark,NavGlyph} from './SpiderTheme';
 import {CartIcon} from './Motion';
 
-export type Screen='dashboard'|'calendar'|'shop'|'profile';
+export type Screen='dashboard'|'calendar'|'shop'|'about'|'profile';
 const tabs:{key:Screen;label:string}[]=[
  {key:'dashboard',label:'Tổng quan'},{key:'calendar',label:'Tập luyện'},
- {key:'shop',label:'Sản phẩm'},{key:'profile',label:'Hồ sơ'},
+ {key:'shop',label:'Sản phẩm'},{key:'about',label:'Giới thiệu'},{key:'profile',label:'Hồ sơ'},
 ];
 type Props={screen:Screen;onNavigate:(screen:Screen)=>void};
 const web=Platform.OS==='web';
@@ -32,7 +32,7 @@ function Links({screen,onNavigate,mobile=false}:Props&{mobile?:boolean}){
  },[index,position,reduced]);
  return <View {...(web?{role:'navigation' as const,dataSet:{gfDock:mobile?'mobile':'desktop'}}:{})} accessibilityLabel="Điều hướng chính" style={[n.rail,mobile?n.mobileRail:n.desktopRail]}>
   <View style={n.track} onLayout={web?undefined:e=>setTrackWidth(e.nativeEvent.layout.width)}>
-   <Animated.View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" {...(web?{dataSet:{gfDockSelection:String(index)}}:{})} style={[n.selection,!web&&{opacity:trackWidth>0?1:0,transform:[{translateX:position.interpolate({inputRange:[0,3],outputRange:[0,trackWidth*.75]})}]}]}>
+   <Animated.View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" {...(web?{dataSet:{gfDockSelection:String(index)}}:{})} style={[n.selection,!web&&{opacity:trackWidth>0?1:0,transform:[{translateX:position.interpolate({inputRange:[0,4],outputRange:[0,trackWidth*.8]})}]}]}>
     <View style={n.selectionFill} {...(web?{dataSet:{gfDockFill:'true'}}:{})}/>
     <View style={[n.selectionLine,mobile&&{width:21}]}/>
    </Animated.View>
@@ -80,9 +80,9 @@ const n=StyleSheet.create({
  mark:{width:37,height:37,borderRadius:19,borderWidth:1,borderColor:'#762E42',backgroundColor:'#29121C',alignItems:'center',justifyContent:'center'},
  brandText:{fontSize:20,fontWeight:'900',letterSpacing:-1.2,color:C.white},brandAccent:{color:C.redLight},
  rail:{borderRadius:36,borderWidth:1,borderColor:'#703043',backgroundColor:'#111219',padding:5},
- desktopRail:{flex:1,maxWidth:568,minWidth:0},
+ desktopRail:{flex:1,maxWidth:680,minWidth:0},
  track:{flexDirection:'row',alignItems:'stretch',position:'relative'},
- selection:{width:'25%',position:'absolute',left:0,top:0,bottom:0,padding:1,alignItems:'center',justifyContent:'center'},
+ selection:{width:'20%',position:'absolute',left:0,top:0,bottom:0,padding:1,alignItems:'center',justifyContent:'center'},
  selectionFill:{position:'absolute',top:0,left:1,right:1,bottom:0,borderRadius:27,backgroundColor:'#6A1B30',borderWidth:1,borderColor:'#E45371'},
  selectionLine:{position:'absolute',height:2,width:26,bottom:3,backgroundColor:'#FF8198',borderRadius:2},
  link:{flex:1,minWidth:0,minHeight:50,paddingHorizontal:5,paddingVertical:9,borderRadius:27,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:7},
@@ -100,5 +100,5 @@ const n=StyleSheet.create({
  dockOuter:{paddingHorizontal:16,paddingTop:5,paddingBottom:12,zIndex:10,alignItems:'center'},
  mobileRail:{width:'100%',maxWidth:520,borderRadius:30,padding:5},
  mobileLink:{minHeight:62,paddingHorizontal:1,paddingVertical:8,flexDirection:'column',gap:4},
- mobileLabel:{fontSize:11.5},
+ mobileLabel:{fontSize:10.5},
 });

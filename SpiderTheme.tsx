@@ -8,8 +8,8 @@ const aspect=595/832;
 export function SpiderMark({size=30,color=SPIDER.white}:{size?:number;color?:string}){
  return <Svg width={size*aspect} height={size} viewBox={LOGO_VIEWBOX}><Path d={LOGO_PATH} fill={color} fillRule="evenodd"/></Svg>;
 }
-export function NavGlyph({type,color,size=22}:{type:'dashboard'|'calendar'|'shop'|'profile';color:string;size?:number}){
- const paths={dashboard:'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z',calendar:'M5 5h14a2 2 0 0 1 2 2v13H3V7a2 2 0 0 1 2-2Zm3-3v6m8-6v6M3 11h18M7 15h3m4 0h3',shop:'M3 10h18l-2-6H5l-2 6Zm2 0v11h14V10M9 21v-7h6v7',profile:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21v-2c0-4 3-6 8-6s8 2 8 6v2Z'};
+export function NavGlyph({type,color,size=22}:{type:'dashboard'|'calendar'|'shop'|'about'|'profile';color:string;size?:number}){
+ const paths={dashboard:'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z',calendar:'M5 5h14a2 2 0 0 1 2 2v13H3V7a2 2 0 0 1 2-2Zm3-3v6m8-6v6M3 11h18M7 15h3m4 0h3',shop:'M3 10h18l-2-6H5l-2 6Zm2 0v11h14V10M9 21v-7h6v7',about:'M12 2 21 7v10l-9 5-9-5V7l9-5ZM12 7v6m0 4h.01',profile:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21v-2c0-4 3-6 8-6s8 2 8 6v2Z'};
  return <Svg width={size} height={size} viewBox="0 0 24 24"><Path d={paths[type]} fill="none" stroke={color} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"/></Svg>;
 }
 // Fine HUD grid, circuit traces, restrained black/crimson lighting.
@@ -78,6 +78,7 @@ export const TechStyles=React.memo(function TechStyles(){
  [data-gf-dock-selection="1"]{transform:translateX(100%);}
  [data-gf-dock-selection="2"]{transform:translateX(200%);}
  [data-gf-dock-selection="3"]{transform:translateX(300%);}
+ [data-gf-dock-selection="4"]{transform:translateX(400%);}
  @media(hover:hover){[data-gf-dock-tab=idle]:hover{background-color:rgba(255,255,255,.045)}}
  @media(prefers-reduced-motion:reduce){[data-gf-dock-selection]{transition:none!important}}
  @keyframes gfCartDrawer{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
@@ -119,6 +120,9 @@ export const TechStyles=React.memo(function TechStyles(){
  @keyframes gfSlideXOut{from{transform:translateX(0)}to{transform:translateX(24px)}}
  @keyframes gfSlideYIn{from{transform:translateY(24px)}to{transform:translateY(0)}}
  @keyframes gfSlideYOut{from{transform:translateY(0)}to{transform:translateY(24px)}}
+ @keyframes gfBasePop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+ [data-gf-base-pop]{animation:gfBasePop 240ms cubic-bezier(.22,.61,.36,1) both}
+ @media(prefers-reduced-motion:reduce){[data-gf-base-pop]{animation:none!important}}
  @keyframes gfZoomIn{from{transform:scale(.97)}to{transform:scale(1)}}
  @keyframes gfZoomOut{from{transform:scale(1)}to{transform:scale(.97)}}
  [data-gf-auth-motion]{animation-duration:260ms;animation-timing-function:cubic-bezier(.22,.61,.36,1);animation-fill-mode:both;}

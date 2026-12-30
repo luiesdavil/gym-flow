@@ -4,10 +4,10 @@ import AuthForm,{useReducedMotion} from './AuthForm';
 import {SPIDER as C,SpiderMark,SpinSpider,TechStyles,NavGlyph,glass} from './SpiderTheme';
 import type {FirebaseUser} from './firebase-auth';
 
-type Props={onSignedIn:(user:FirebaseUser,registered:boolean)=>void;onGuest:()=>void};
+type Props={onSignedIn:(user:FirebaseUser,registered:boolean,importGuest?:boolean)=>void;onGuest:()=>void;initialMode?:'login'|'register';allowGuestImport?:boolean;returnToApp?:boolean};
 
 /** Cinematic composition shared by web and Expo; the mobile form is never behind the artwork. */
-export default function AuthScreen({onSignedIn,onGuest}:Props){
+export default function AuthScreen({onSignedIn,onGuest,initialMode='login',allowGuestImport=false,returnToApp=false}:Props){
  // Keep only the active scene mounted once the crossfade finishes.
  // AuthForm is unmounted on close, so credentials are never retained.
  type Phase='open'|'closing'|'closed'|'opening';
@@ -67,7 +67,7 @@ export default function AuthScreen({onSignedIn,onGuest}:Props){
    <View style={{flex:1,minWidth:0,gap:8}}><View style={s.brand}><View style={s.mobileMark}><SpiderMark size={25} color={C.red}/></View><Text style={[s.logotype,{fontSize:21}]}>GYM<Text style={{color:C.red}}>FLOW</Text></Text></View><Text style={[s.mobileMotto,compact&&{fontSize:28,lineHeight:31}]}>NEVER <Text style={s.mottoRed}>GIVE UP.</Text></Text></View>
    <View style={[s.mobileEmblem,dense&&{minHeight:74}]}><SpinSpider size={dense?62:compact?78:94} paused={moving}/></View>
  </View>}
- <Animated.View {...motionData(wide?'slide-x':'slide-y')} style={[s.formColumn,wide&&{maxWidth:490},!wide&&{maxWidth:520},!web&&{transform:wide?[{translateX:formOffset}]:[{translateY:formOffset}]}]}><AuthForm onSignedIn={onSignedIn} onGuest={onGuest} onClose={()=>changeScene(false)} inactive={!formActive} compact={!wide} dense={dense}/></Animated.View>
+ <Animated.View {...motionData(wide?'slide-x':'slide-y')} style={[s.formColumn,wide&&{maxWidth:490},!wide&&{maxWidth:520},!web&&{transform:wide?[{translateX:formOffset}]:[{translateY:formOffset}]}]}><AuthForm onSignedIn={onSignedIn} onGuest={onGuest} onClose={returnToApp?onGuest:()=>changeScene(false)} initialMode={initialMode} allowGuestImport={allowGuestImport} inactive={!formActive} compact={!wide} dense={dense}/></Animated.View>
  </View>
  </ScrollView></KeyboardAvoidingView></Animated.View>}
  </View>

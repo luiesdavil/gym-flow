@@ -5,7 +5,7 @@ import {SPIDER as C,glass} from './SpiderTheme';
 import {firebaseEnabled,register,login,resetPassword,type FirebaseUser} from './firebase-auth';
 import {authErrorMessage,validateAuth,type AuthMode,type AuthFields} from './auth-validation';
 
-type Props={onSignedIn:(user:FirebaseUser,registered:boolean)=>void;onGuest?:()=>void;onClose?:()=>void;inactive?:boolean;compact?:boolean;dense?:boolean};
+type Props={onSignedIn:(user:FirebaseUser,registered:boolean,importGuest?:boolean)=>void;initialMode?:'login'|'register';allowGuestImport?:boolean;onGuest?:()=>void;onClose?:()=>void;inactive?:boolean;compact?:boolean;dense?:boolean};
 type Glyph='user'|'email'|'lock'|'eye'|'eye-off'|'arrow'|'shield'|'close';
 function Icon({type,size=20,color=C.muted}:{type:Glyph;size?:number;color?:string}){
  const paths:Record<Glyph,string>={
@@ -32,18 +32,19 @@ export function useReducedMotion(){
  },[]);
  return reduced;
 }
-export default function AuthForm({onSignedIn,onGuest,onClose,inactive=false,compact=false,dense=false}:Props){
- const [mode,setMode]=useState<AuthMode>('login'),[fields,setFields]=useState<AuthFields>({name:'',email:'',password:'',confirm:''}),[visible,setVisible]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+export default function AuthForm({onSignedIn,onGuest,onClose,initialMode='login',allowGuestImport=false,inactive=false,compact=false,dense=false}:Props){
+ const [mode,setMode]=useState<AuthMode>(initialMode),[fields,setFields]=useState<AuthFields>({name:'',email:'',password:'',confirm:''}),[visible,setVisible]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const [importGuest,setImportGuest]=useState(false);
  const blocked=busy||inactive,web=Platform.OS==='web';
  const [tabsWidth,setTabsWidth]=useState(0);
- const reduced=useReducedMotion(),content=useRef(new Animated.Value(1)).current,indicator=useRef(new Animated.Value(0)).current,direction=useRef(1),running=useRef(false);
+ const reduced=useReducedMotion(),content=useRef(new Animated.Value(1)).current,indicator=useRef(new Animated.Value(initialMode==='register'?1:0)).current,direction=useRef(1),running=useRef(false);
  const emailRef=useRef<React.ComponentRef<typeof TextInput>>(null),passwordRef=useRef<React.ComponentRef<typeof TextInput>>(null),confirmRef=useRef<React.ComponentRef<typeof TextInput>>(null);
  const set=(key:keyof AuthFields,value:string)=>{setFields(p=>({...p,[key]:value}));setError('');setNotice('')};
  const change=(next:AuthMode)=>{
   if(inactive||running.current||next===mode)return;
   direction.current=next==='register'||next==='reset'?1:-1;
   if(!web){content.stopAnimation();indicator.stopAnimation();content.setValue(reduced?1:0)}
-  setMode(next);setFields(p=>({...p,password:'',confirm:''}));setVisible(false);setError('');setNotice('');
+  setMode(next);setImportGuest(false);setFields(p=>({...p,password:'',confirm:''}));setVisible(false);setError('');setNotice('');
  };
  useEffect(()=>{
   if(web)return;
@@ -58,7 +59,7 @@ export default function AuthForm({onSignedIn,onGuest,onClose,inactive=false,comp
  try{
   if(mode==='reset'){await resetPassword(fields.email);setNotice('Nếu email thuộc một tài khoản, bạn sẽ nhận được hướng dẫn đặt lại mật khẩu.');return}
   const signed=mode==='register'?await register(fields.name,fields.email,fields.password):await login(fields.email,fields.password);
-  setFields(p=>({...p,password:'',confirm:''}));onSignedIn(signed,mode==='register');
+  setFields(p=>({...p,password:'',confirm:''}));onSignedIn(signed,mode==='register',mode==='register'&&allowGuestImport&&importGuest);
  }catch(err){setError(authErrorMessage(err))}finally{running.current=false;setBusy(false)}};
  const webData=(key:string)=>Platform.OS==='web'?{dataSet:{[key]:'true'}}:{};
  return <View {...glass('panel')} {...(Platform.OS==='web'?{dataSet:{gfGlass:'panel',gfAuthCard:'true'}}:{})} style={[a.card,compact&&a.compact,dense&&a.cardDense]}>
@@ -76,6 +77,7 @@ export default function AuthForm({onSignedIn,onGuest,onClose,inactive=false,comp
    <View style={[a.field,dense&&a.fieldDense]}><Text style={a.label}>Email</Text><View style={[a.fieldControl,dense&&a.controlDense]} {...webData('gfAuthInput')}><Icon type="email"/><TextInput ref={emailRef} accessibilityLabel="Email" autoComplete="email" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} style={[a.input,dense&&a.inputDense]} value={fields.email} onChangeText={v=>set('email',v)} editable={!blocked} placeholder="you@example.com" placeholderTextColor={C.dim} returnKeyType={mode==='reset'?'done':'next'} onSubmitEditing={()=>mode==='reset'?void submit():passwordRef.current?.focus()}/></View></View>
    {mode!=='reset'&&<><View style={[a.field,dense&&a.fieldDense]}><Text style={a.label}>Mật khẩu</Text><View style={[a.fieldControl,dense&&a.controlDense]} {...webData('gfAuthInput')}><Icon type="lock"/><TextInput ref={passwordRef} accessibilityLabel="Mật khẩu" autoComplete={mode==='register'?'new-password':'current-password'} secureTextEntry={!visible} autoCapitalize="none" autoCorrect={false} style={[a.input,dense&&a.inputDense]} value={fields.password} onChangeText={v=>set('password',v)} editable={!blocked} placeholder={mode==='register'?'Ít nhất 8 ký tự':'Nhập mật khẩu'} placeholderTextColor={C.dim} returnKeyType={mode==='register'?'next':'done'} onSubmitEditing={()=>mode==='register'?confirmRef.current?.focus():void submit()}/><Pressable accessibilityRole="button" accessibilityLabel={visible?'Ẩn mật khẩu':'Hiện mật khẩu'} disabled={blocked} style={a.show} onPress={()=>setVisible(v=>!v)}><Icon type={visible?'eye-off':'eye'} size={22}/></Pressable></View></View>
    {mode==='register'&&<View style={[a.field,dense&&a.fieldDense]}><Text style={a.label}>Xác nhận mật khẩu</Text><View style={[a.fieldControl,dense&&a.controlDense]} {...webData('gfAuthInput')}><Icon type="lock"/><TextInput ref={confirmRef} accessibilityLabel="Xác nhận mật khẩu" autoComplete="new-password" secureTextEntry={!visible} autoCapitalize="none" autoCorrect={false} style={[a.input,dense&&a.inputDense]} value={fields.confirm} onChangeText={v=>set('confirm',v)} editable={!blocked} placeholder="Nhập lại mật khẩu" placeholderTextColor={C.dim} returnKeyType="done" onSubmitEditing={()=>void submit()}/></View></View>}</>}
+   {mode==='register'&&allowGuestImport&&<Pressable accessibilityRole="checkbox" accessibilityLabel="Chuyển dữ liệu tập luyện khách sang tài khoản mới" aria-checked={importGuest} accessibilityState={{checked:importGuest,disabled:blocked}} disabled={blocked} onPress={()=>setImportGuest(v=>!v)} style={a.importChoice}><View style={[a.importCheck,importGuest&&a.importCheckOn]}><Text style={a.importCheckText}>{importGuest?'✓':''}</Text></View><View style={{flex:1,minWidth:0,gap:3}}><Text style={a.label}>Chuyển dữ liệu tập luyện sang tài khoản mới</Text><Text style={a.securityText}>Tự chọn. Lịch, nhật ký, mẫu lịch và mục tiêu hiện có được sao chép; bản khách vẫn giữ nguyên.</Text></View></Pressable>}
    {mode==='login'&&<Pressable accessibilityRole="button" disabled={blocked} onPress={()=>change('reset')} style={[a.link,dense&&!compact&&a.linkDense]}><Text style={a.linkText}>Quên mật khẩu?</Text></Pressable>}
    {!firebaseEnabled&&<Text style={a.info}>Firebase chưa được kết nối với project. Bạn có thể tiếp tục sử dụng chế độ hiện tại.</Text>}
    {!!error&&<Text accessibilityLiveRegion="polite" style={a.error}>{error}</Text>}
@@ -88,6 +90,7 @@ export default function AuthForm({onSignedIn,onGuest,onClose,inactive=false,comp
  </View>
 }
 const a=StyleSheet.create({
+ importChoice:{flexDirection:'row',alignItems:'flex-start',gap:9,padding:11,borderRadius:11,borderWidth:1,borderColor:'#5D3B4A',backgroundColor:'#251C26'},importCheck:{height:23,width:23,borderRadius:6,borderWidth:1,borderColor:'#967784',alignItems:'center',justifyContent:'center'},importCheckOn:{backgroundColor:'#BB1837',borderColor:C.redLight},importCheckText:{color:C.white,fontWeight:'900'},
  card:{width:'100%',maxWidth:520,backgroundColor:'rgba(15,16,22,.95)',borderWidth:1,borderColor:'#563341',borderRadius:25,padding:28,gap:20,position:'relative',overflow:'hidden',shadowColor:'#000',shadowOpacity:.36,shadowRadius:25,shadowOffset:{width:0,height:10},elevation:10},
  compact:{paddingHorizontal:18,paddingVertical:22,borderRadius:21,gap:16},
  cardDense:{paddingVertical:14,paddingHorizontal:20,gap:10},

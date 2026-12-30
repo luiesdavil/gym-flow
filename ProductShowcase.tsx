@@ -6,9 +6,15 @@ import {SignatureGlyph,SpiderWebAccent} from './SpiderIdentity';
 import {SPIDER as C,ComicBackdrop} from './SpiderTheme';
 import type {Product} from './product-catalog';
 
+// The renderer caches URL-level load promises, including failures. Rotate the URL
+// only after a failure so Retry actually performs a fresh request, even after reopening.
+const nextSource=new Map<string,string>();
+let retrySequence=0;
+function retrySource(src:string){nextSource.set(src,src+(src.includes('?')?'&':'?')+'retry='+Date.now()+'-'+(++retrySequence))}
 export function ProductShowcase({product,mobile}:{product:Product;mobile:boolean}){
  const [mode,setMode]=useState<'photo'|'loading'|'ready'|'error'>('photo');
  const [resetKey,setResetKey]=useState(0);
+ const [source,setSource]=useState(product.model3d??'');
  const active=mode==='loading'||mode==='ready', web=Platform.OS==='web';
  return <View style={s.root}>
   <View style={s.heading}><View style={{flex:1}}><Text style={s.kicker}>SPIDER GEAR / 3D SHOWCASE</Text><Text style={s.title}>Product inspection</Text></View><SignatureGlyph kind="gear" size={38}/></View>
@@ -16,13 +22,13 @@ export function ProductShowcase({product,mobile}:{product:Product;mobile:boolean
    <ComicBackdrop variant="product"/><SpiderWebAccent size={mobile?150:220} opacity={.3}/>
    <View pointerEvents="none" style={s.redGlow}/><View pointerEvents="none" style={s.platform}/>
    {mode!=='ready'&&<View pointerEvents="none" style={s.photo}><ProductArt type={product.id} size={mobile?184:226}/></View>}
-   {active&&product.model3d&&web&&<ProductModel src={product.model3d} resetKey={resetKey} onReady={()=>setMode('ready')} onError={()=>setMode('error')}/>}
+   {active&&product.model3d&&web&&<ProductModel src={source} resetKey={resetKey} onReady={()=>setMode('ready')} onError={()=>{retrySource(product.model3d!);setMode('error')}}/>}
    <View pointerEvents="none" style={s.badge}><Text style={s.badgeText}>{active?'3D · 360°':'ẢNH SẢN PHẨM'}</Text></View>
    {mode==='loading'&&<View pointerEvents="none" style={s.status}><ActivityIndicator size="small" color={C.redLight}/><Text style={s.statusText}>Đang tải mô hình…</Text></View>}
   </View>
   {web&&<View style={s.controls}>
    <Pressable accessibilityRole="button" accessibilityState={{selected:!active}} onPress={()=>setMode('photo')} style={[s.button,!active&&s.selected]}><Text style={s.buttonText}>Ảnh 2D</Text></Pressable>
-   <Pressable accessibilityRole="button" accessibilityState={{selected:active}} onPress={()=>{if(!active){setResetKey(0);setMode('loading')}}} style={[s.button,active&&s.selected]}><Text style={s.buttonText}>Xem 3D · 360°</Text></Pressable>
+   <Pressable accessibilityRole="button" accessibilityState={{selected:active}} onPress={()=>{if(!active&&product.model3d){setSource(nextSource.get(product.model3d)??product.model3d);setResetKey(0);setMode('loading')}}} style={[s.button,active&&s.selected]}><Text style={s.buttonText}>Xem 3D · 360°</Text></Pressable>
    {mode==='ready'&&<Pressable accessibilityRole="button" accessibilityLabel="Đặt lại góc nhìn 3D" onPress={()=>setResetKey(n=>n+1)} style={s.reset}><Text style={s.buttonText}>↻</Text></Pressable>}
   </View>}
   {mode==='error'?<Text accessibilityLiveRegion="polite" style={s.note}>Không thể tải 3D trên thiết bị này. Bạn vẫn có ảnh 2D; bấm Xem 3D để thử lại.</Text>:active?<Text style={s.note}>Kéo để xoay · Cuộn hoặc chụm để zoom · Phím mũi tên để điều khiển</Text>:<Text style={s.note}>{web?'Bấm Xem 3D để tải mô hình khi cần.':'Ảnh sản phẩm · tính năng 3D có trên bản web.'}</Text>}

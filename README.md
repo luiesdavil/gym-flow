@@ -188,3 +188,9 @@ Dùng Firebase CLI (`npm install -g firebase-tools`) và tài khoản Google có
 - Web: open product details and select **Xem 3D · 360°** to load the standalone model-viewer runtime and local GLB. Drag/orbit, zoom, reset and return to the static photo. No auto-rotation, no 3D runtime in the app's entry bundle; native uses the photo. Network/model failures fall back to the photo, and retry bypasses failed URL-level cache entries.
 - Model: lathed low-poly geometry and a front-label texture from the supplied photo. Reverse side explicitly says demo/back label not provided. Rebuild with `python scripts/build-nutrabio-model.py path/to/front-photo.png` (Pillow required).
 - `npm run web` copies the viewer runtime to public for development; all web build scripts copy it to dist alongside the GLB and license. `npm run test:showcase` checks the static model and size budget.
+
+### V29 – Gear Lab Studio Card
+
+- Replaced the NutraBio photo frame and heavy 3D stage with one integrated dark studio card: subtle spotlight, thin orbital floor guide, small spider-web motif and segmented photo/3D controls.
+- The supplied photo is unchanged on disk; a static SVG silhouette clips only the white backdrop, preserving the printed label. Catalog and cart thumbnails share this presentation.
+- The product info and purchase footer stay intact. No new animation, dependency, 3D model or model runtime is loaded before the user selects 3D.

@@ -1,12 +1,15 @@
 import React,{useId} from 'react';
-import {Image,View} from 'react-native';
+import {View} from 'react-native';
 import {productVisual} from './Motion';
-import Svg,{Defs,LinearGradient,Stop,Rect,Path,Ellipse,Text as SvgText,G} from 'react-native-svg';
+import Svg,{Defs,LinearGradient,Stop,Rect,Path,Ellipse,Text as SvgText,G,ClipPath,Image as SvgImage} from 'react-native-svg';
 export const ProductArt=React.memo(function ProductArt({type,compact=false,size,motion=false}:{type:string;compact?:boolean;size?:number;motion?:boolean}){
  const id=useId().replace(/[^a-zA-Z0-9]/g,''),label=type==='whey'?'WHEY':type==='creatine'?'CREATINE':type==='electro'?'ELECTRO':'GYMFLOW';
  const bottle=type==='shaker',packet=type==='electro',tub=type==='whey';
  const height=size??(compact?65:154),width=size??(compact?66:154);
- if(type==='nutrabio-isolate')return <View {...(motion?productVisual():{})} style={{zIndex:1,width,height,overflow:'hidden',borderRadius:10,backgroundColor:'#FFF'}} accessible={false} importantForAccessibility='no-hide-descendants'><Image source={require('./assets/nutrabio-whey.jpg')} resizeMode="contain" style={{width:'100%',height:'100%'}} accessible={false}/></View>;
+ if(type==='nutrabio-isolate')return <View {...(motion?productVisual():{})} style={{zIndex:1,width,height,alignItems:'center',justifyContent:'center'}} accessible={false} importantForAccessibility='no-hide-descendants'><Svg width={width} height={height} viewBox="150 30 597 831" accessible={false}>
+  <Defs><ClipPath id={id+'jarSilhouette'}><Path d="M354 39L321 41 294 44 280 48 275 52 274 59V109L277 116 278 120 274 125 273 130 277 135 284 141 280 145 261 151 240 156 220 161 200 171 188 181 181 191 174 206 170 221 169 240 169 250 172 260 175 265V765L173 770 170 775 168 780 170 790 172 800 176 810 182 820 190 830 204 840 219 845 256 850Q450 856 638 850L677 845 691 840 705 830 713 820 719 810 723 800 725 790 726 780 724 775 720 770 722 765V265L723 260 725 250 725 240 725 230 724 221 721 206 714 191 706 181 695 171 675 161 656 156 634 151 615 145 611 141 618 135 622 130 622 125 617 120 618 116 621 109V59L619 52 615 48 600 44 573 41 541 39Q450 33 354 39Z"/></ClipPath></Defs>
+  <SvgImage href={require('./assets/nutrabio-whey.jpg')} width={900} height={900} clipPath={'url(#'+id+'jarSilhouette)'} preserveAspectRatio="xMidYMid meet"/>
+ </Svg></View>;
  return <View {...(motion?productVisual():{})} style={{zIndex:1,position:'relative'}} accessible={false} importantForAccessibility='no-hide-descendants'><Svg accessible={false} width={width} height={height} viewBox="0 0 164 168">
  <Defs><LinearGradient id={id+'body'} x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor="#090A0E"/><Stop offset=".23" stopColor="#333640"/><Stop offset=".53" stopColor="#14161D"/><Stop offset=".86" stopColor="#272A32"/><Stop offset="1" stopColor="#090A0E"/></LinearGradient><LinearGradient id={id+'label'} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#45121F"/><Stop offset=".55" stopColor="#C51A3B"/><Stop offset="1" stopColor="#70152C"/></LinearGradient></Defs>
  <Ellipse cx="82" cy="151" rx="57" ry="8" fill="#08090B" opacity=".72"/>

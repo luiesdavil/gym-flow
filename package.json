@@ -42,7 +42,8 @@
     "test:showcase": "node scripts/test-showcase.mjs",
     "test:access": "node scripts/test-access.mjs",
     "test:sense": "node scripts/test-sense.mjs",
-    "test:sense-ai": "node scripts/test-sense-ai.mjs"
+    "test:sense-ai": "node scripts/test-sense-ai.mjs",
+    "test:sense-session": "node scripts/test-sense-session.mjs"
   },
   "private": true
 }

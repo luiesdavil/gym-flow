@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {transitionSignal,INITIAL_SIGNAL,SIGNAL_LABEL} from '../sense-session.ts';
+import {localPlanRequest,describeLocalPlan} from '../sense-local-plan.ts';
+import {isSafeSenseAction} from '../sense-actions.ts';
+let s=transitionSignal(INITIAL_SIGNAL,{type:'begin',request:1});assert.equal(s.phase,'connecting');
+assert.deepEqual(transitionSignal(s,{type:'chunk',request:2}),s);
+s=transitionSignal(s,{type:'chunk',request:1});assert.equal(s.phase,'streaming');
+s=transitionSignal(s,{type:'stop',request:1});assert.equal(s.phase,'stopped');
+assert.deepEqual(transitionSignal(s,{type:'complete',request:1}),s);
+s=transitionSignal(s,{type:'begin',request:2});assert.deepEqual(transitionSignal(s,{type:'chunk',request:1}),s);
+s=transitionSignal(s,{type:'fallback',request:2});assert.equal(s.phase,'fallback');
+s=transitionSignal(s,{type:'local',request:3});assert.equal(s.phase,'ready');assert.equal(SIGNAL_LABEL[s.phase],'ĐÃ PHẢN HỒI');
+assert.deepEqual(transitionSignal(s,{type:'reset'}),INITIAL_SIGNAL);
+let p=localPlanRequest('Tôi muốn tạo lịch tập upper lower cho người bận 4 buổi 1 tuần');
+assert.equal(p.days,4);assert.equal(p.minutes,45);assert.equal(p.split,'Upper/Lower');
+let r=describeLocalPlan(p);assert(r.text.includes('4 buổi/tuần'));assert.equal((r.text.match(/Thân trên/g)||[]).length,2);assert(r.text.includes('Chưa có dữ liệu nào được ghi'));
+let f=localPlanRequest('chỉ có 30 phút tại nhà',p);assert.equal(f.minutes,30);assert.equal(f.equipment,'Tại nhà');assert.equal(f.days,4);
+for(let n=2;n<=6;n++){for(const split of ['Upper/Lower','Full Body','Push/Pull/Legs','Linh hoạt']){const x=describeLocalPlan({...p,days:n,split});assert.equal((x.text.match(/^• (T[2-7]|CN) ·/gm)||[]).length,n);assert(x.text.includes('Nghỉ:'));}}
+assert.equal(localPlanRequest('Tạo lịch tập thế nào?'),null);
+assert.equal(localPlanRequest('tôi 15 tuổi muốn tập full body 3 buổi'),null);
+assert.equal(localPlanRequest('tôi bị đau lưng muốn tập upper lower 4 buổi'),null);
+assert(isSafeSenseAction({screen:'shop',label:'Mở Whey',category:'whey'}));assert(!isSafeSenseAction({screen:'shop',label:'Mở',category:'https://example.com'}));assert(!isSafeSenseAction({screen:'checkout',label:'Mua'}));assert(!isSafeSenseAction({screen:'calendar',label:'Mở',write:true}));
+console.log('PASS local examples and follow-ups, bounded schedules, state transitions and stale stream rejection, safe navigation only.');

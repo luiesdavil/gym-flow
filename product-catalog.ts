@@ -14,7 +14,7 @@ export type ProductDetails={
  flavor?:string;directions?:string;allergens?:string;storage?:string;specifications?:LabelField[];
  labelSource?:string;sampleData?:boolean;
 };
-export type Product={id:string;name:string;detail:string;price:number;category:ProductCategory;tag:string;details?:ProductDetails};
+export type Product={id:string;name:string;detail:string;price:number;category:ProductCategory;tag:string;details?:ProductDetails;demoListing?:boolean;model3d?:string};
 export const CATALOG:Product[]=[
  {id:'whey',name:'Whey Protein',detail:'Bột protein · 1 kg',price:790000,category:'whey',tag:'WHEY',details:{
   sampleData:true,
@@ -30,7 +30,14 @@ export const CATALOG:Product[]=[
  }},
  {id:'creatine',name:'Creatine Monohydrate',detail:'Bột creatine · 300 g',price:390000,category:'creatine',tag:'CREATINE',details:{description:'Creatine Monohydrate dạng bột, quy cách minh họa 300 g. Hàm lượng, độ tinh khiết và các nguyên liệu khác chưa có nhãn để xác nhận.',highlights:['Dạng bột','Quy cách 300 g'],nutrition:[{label:'Creatine monohydrate / khẩu phần'},{label:'Năng lượng (nếu ghi trên nhãn)'}]}},
  {id:'electro',name:'Electrolyte Mix',detail:'Điện giải · 20 gói',price:260000,category:'electrolyte',tag:'HYDRATION',details:{description:'Hỗn hợp điện giải đóng gói trong danh mục minh họa của GymFlow, quy cách 20 gói. Thành phần và hàm lượng khoáng chất cần đối chiếu với nhãn thực tế.',highlights:['Dạng gói','Quy cách 20 gói'],nutrition:[{label:'Natri'},{label:'Kali'},{label:'Magie'},{label:'Đường'},{label:'Năng lượng'}]}},
- {id:'shaker',name:'GymFlow Shaker',detail:'Bình lắc · 700 ml',price:149000,category:'accessories',tag:'GEAR',details:{description:'Bình lắc GymFlow với dung tích minh họa 700 ml, dành cho việc pha và mang theo đồ uống. Hình ảnh là thiết kế mô phỏng, chưa có thông số vật liệu từ nhà sản xuất.',highlights:['Bình lắc','Dung tích 700 ml'],specifications:[{label:'Dung tích',value:'700 ml'},{label:'Chất liệu'},{label:'Kích thước'},{label:'Phụ kiện đi kèm'}]}}
+ {id:'shaker',name:'GymFlow Shaker',detail:'Bình lắc · 700 ml',price:149000,category:'accessories',tag:'GEAR',details:{description:'Bình lắc GymFlow với dung tích minh họa 700 ml, dành cho việc pha và mang theo đồ uống. Hình ảnh là thiết kế mô phỏng, chưa có thông số vật liệu từ nhà sản xuất.',highlights:['Bình lắc','Dung tích 700 ml'],specifications:[{label:'Dung tích',value:'700 ml'},{label:'Chất liệu'},{label:'Kích thước'},{label:'Phụ kiện đi kèm'}]}},
+ {id:'nutrabio-isolate',name:'NutraBio Whey Protein Isolate',detail:'Unflavored · 1,436 kg · 50 khẩu phần',price:1590000,category:'whey',tag:'ISOLATE',demoListing:true,model3d:'/showcase/nutrabio-whey.glb',details:{
+  description:'Whey Protein Isolate vị không hương liệu (Unflavored). Hình ảnh mặt trước do bạn cung cấp ghi 50 khẩu phần và khối lượng tịnh 1.436 g. Sản phẩm được đưa vào Gear Lab để thử trải nghiệm xem hộp 3D, không phải danh sách bán hàng chính thức.',
+  highlights:['Whey Isolate','Unflavored','50 khẩu phần'],
+  flavor:'Unflavored (không hương liệu)',
+  labelSource:'Ảnh nhãn mặt trước do người dùng cung cấp. Giá là dữ liệu demo; bảng dinh dưỡng, nguyên liệu, cách sử dụng và nhãn mặt sau chưa được xác minh.',
+  nutrition:[{label:'Năng lượng'},{label:'Protein'},{label:'Carbohydrate'},{label:'Chất béo'},{label:'Đường'},{label:'Natri'}]
+ }}
 ];
 // Protein is independent from Whey and reserved for non-whey products, including protein drinks.
 export const PRICE_RANGES=[

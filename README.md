@@ -181,3 +181,10 @@ firebase deploy --only hosting --project gymflow-d6737
 ```
 
 Dùng Firebase CLI (`npm install -g firebase-tools`) và tài khoản Google có quyền Hosting trên project. `--only hosting` không ghi đè Firestore Rules hay cấu hình Authentication. URL dự kiến: `https://gymflow-d6737.web.app` (chỉ dùng sau khi deploy thành công). Bản web có thể mở công khai; dữ liệu Firebase riêng của mỗi tài khoản vẫn được bảo vệ bằng rules theo UID. Đăng nhập lại bằng chính tài khoản GymFlow cũ để truy cập lịch tập/nhật ký đã đồng bộ. Giỏ hàng, dữ liệu khách và dữ liệu chưa đồng bộ là dữ liệu trình duyệt cục bộ, không tự chuyển sang domain mới.
+
+### V28 – Spider Gear 3D Showcase
+
+- NutraBio Whey Protein Isolate is a separate demo listing in Whey; original catalogue entries and IDs remain intact. The supplied front photo shows Unflavored, 1,436 g and 50 servings. 1,590,000 VND is a fictional demo price; no verified nutrition, usage or back label is supplied.
+- Web: open product details and select **Xem 3D · 360°** to load the standalone model-viewer runtime and local GLB. Drag/orbit, zoom, reset and return to the static photo. No auto-rotation, no 3D runtime in the app's entry bundle; native uses the photo.
+- Model: lathed low-poly geometry and a front-label texture from the supplied photo. Reverse side explicitly says demo/back label not provided. Rebuild with `python scripts/build-nutrabio-model.py path/to/front-photo.png` (Pillow required).
+- `npm run web` copies the viewer runtime to public for development; all web build scripts copy it to dist alongside the GLB and license. `npm run test:showcase` checks the static model and size budget.

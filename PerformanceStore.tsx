@@ -1,8 +1,9 @@
 import React,{useMemo,useState} from 'react';
-import {Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
+import {Modal,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
 import Svg,{Circle,Path} from 'react-native-svg';
 import {SPIDER as C,ComicBackdrop,glass} from './SpiderTheme';
 import {ProductArt} from './ProductArt';
+import {ProductShowcase} from './ProductShowcase';
 import {SignatureGlyph,SpiderWebAccent} from './SpiderIdentity';
 import {CartIcon,motionCard,useActionPulse,EnergyPulse} from './Motion';
 import {CATEGORIES,PRICE_RANGES,SORTS,DEFAULT_FILTERS,activeFilterCount,categoryLabel,filterProducts,productDetails,labelValue,type Product,type StoreFilters} from './product-catalog';
@@ -60,7 +61,7 @@ function DetailField({label,value}:{label:string;value?:string}){
 function Detail({product,quantity,inCart,money,onAdd,onClose,mobile}:{product:Product;quantity:number;inCart:number;money:(n:number)=>string;onAdd:(n:number)=>void;onClose:()=>void;mobile:boolean}){
  const info=productDetails(product),accessory=product.category==='accessories',sample=info.sampleData===true;
  const [n,setN]=useState(quantity);
- const [sections,setSections]=useState<Record<string,boolean>>({description:true,ingredients:true,nutrition:!mobile||sample,specs:true,usage:sample});
+ const [sections,setSections]=useState<Record<string,boolean>>({description:true,ingredients:true,nutrition:!mobile||sample||!!product.demoListing,specs:true,usage:sample||!!product.demoListing});
  const toggle=(key:string)=>setSections(prev=>({...prev,[key]:!prev[key]}));
  const nutrition=info.nutrition??[{label:'Năng lượng'},{label:'Protein'},{label:'Carbohydrate'},{label:'Chất béo'}];
  const purchase=<View style={s.detailActions}><View style={s.quantity}>
@@ -70,12 +71,13 @@ function Detail({product,quantity,inCart,money,onAdd,onClose,mobile}:{product:Pr
   <View style={s.gearIntro}><View style={{flex:1,minWidth:0,gap:4}}><Text style={s.gearKicker}>GEAR LAB / PRODUCT SPOTLIGHT</Text><Text style={s.gearCaption}>Hồ sơ trang bị · {categoryLabel(product.category)}</Text></View><SignatureGlyph kind="gear" size={44}/></View>
   <View style={[s.detailLayout,!mobile&&{flexDirection:'row',alignItems:'flex-start'}]}>
    <View style={[s.detailVisualColumn,!mobile&&{flex:.88}]}>
-    <View style={[s.detailArt,{height:mobile?205:310}]}><ComicBackdrop variant="product"/><SpiderWebAccent size={mobile?150:215} opacity={.38}/><ProductArt type={product.id} size={mobile?175:244}/><View style={s.artTag}><Text style={s.artTagText}>{categoryLabel(product.category)}{sample?' · DEMO':''}</Text></View><View style={s.artCorner}><SignatureGlyph kind="gear" size={40}/></View><Text style={s.artCaption}>HÌNH MINH HỌA</Text></View>
+    {product.model3d?<ProductShowcase product={product} mobile={mobile}/>:<View style={[s.detailArt,{height:mobile?205:310}]}><ComicBackdrop variant="product"/><SpiderWebAccent size={mobile?150:215} opacity={.38}/><ProductArt type={product.id} size={mobile?175:244}/><View style={s.artTag}><Text style={s.artTagText}>{categoryLabel(product.category)}{sample?' · DEMO':''}</Text></View><View style={s.artCorner}><SignatureGlyph kind="gear" size={40}/></View><Text style={s.artCaption}>HÌNH MINH HỌA</Text></View>}
     {!mobile&&<View style={s.detailInfo}><Text style={s.filterTitle}>Thông tin nhanh</Text><InfoLine label="Danh mục" value={categoryLabel(product.category)}/><InfoLine label="Quy cách" value={product.detail}/><InfoLine label="Trong giỏ của bạn" value={String(inCart)}/></View>}
    </View>
    <View style={[s.detailDataColumn,!mobile&&{flex:1.2}]}>
     <View style={s.detailNameBlock}><Text accessibilityRole="header" style={s.detailName}>{product.name}</Text><Text style={s.meta}>{product.detail}</Text><Text style={s.detailPrice}>{money(product.price)}</Text><View style={s.highlightRow}>{(info.highlights??[]).map(h=><View key={h} style={s.highlight}><Text style={s.highlightText}>{h}</Text></View>)}</View></View>
     {mobile&&<View style={s.mobileCartLine}><Text style={s.meta}>Trong giỏ của bạn</Text><Text style={s.infoValue}>{inCart}</Text></View>}
+    {product.demoListing&&<View style={[s.labelNote,s.sampleNote]}><Text style={s.sampleTitle}>DEMO · GIÁ MINH HỌA</Text><Text style={s.detailText}>Ảnh mặt trước do người dùng cung cấp. Giá chỉ để xem thử; mô hình 3D không phải bản scan hộp thật.</Text></View>}
     {sample&&<View style={[s.labelNote,s.sampleNote]}><Text style={s.sampleTitle}>DEMO · DỮ LIỆU MINH HỌA</Text><Text style={s.detailText}>Công thức, số liệu và cách dùng dưới đây là giả định để xem thử giao diện. Không phải nhãn thật và không dùng làm hướng dẫn mua hoặc sử dụng sản phẩm.</Text></View>}
     <DetailSection title="Mô tả sản phẩm" open={!!sections.description} onToggle={()=>toggle('description')}><Text style={s.detailText}>{info.description}</Text></DetailSection>
     {!sample&&<View style={s.labelNote}><Text style={s.labelNoteTitle}>{info.labelSource?'Nguồn thông tin sản phẩm':'Thông tin nhãn chưa được xác minh'}</Text><Text style={s.meta}>{info.labelSource??'Danh mục minh họa. Các trường chưa có thông tin thật được đánh dấu Chưa cập nhật.'}</Text></View>}
@@ -137,7 +139,7 @@ export default function PerformanceStore({catalog,filters,onFilters,cart,onAdd,m
     {results.length===0?<View {...glass('panel')} style={s.empty}><View style={s.emptyIcon}><Icon name="search" size={29} color={C.redLight}/></View><Text style={s.emptyTitle}>{filters.category==='protein'&&!catalog.some(p=>p.category==='protein')?'Chưa có sản phẩm Protein':'Không tìm thấy sản phẩm'}</Text><Text style={s.emptyText}>{filters.category==='protein'&&!catalog.some(p=>p.category==='protein')?'Danh mục này dành cho sữa protein, đồ uống và thực phẩm giàu protein khác.':'Thử từ khóa hoặc khoảng giá khác.'}</Text><Action label="Xem tất cả sản phẩm" onPress={reset} primary/></View>:<View style={s.grid}>{results.map(p=><View key={p.id} {...motionCard('product',true)} style={[s.card,{width:cols===3?'32%':cols===2?'48%':'100%'},!desktop&&{padding:10,gap:9}]}>
      <EnergyPulse event={cartPulse?.target===p.id?cartPulse.event:undefined}/>
      <Pressable accessibilityRole="button" accessibilityLabel={'Xem chi tiết '+p.name} onPress={()=>setDetail(p)} style={({pressed})=>[s.productTap,pressed&&{opacity:.8}]}>
-      <View style={[s.art,{height:desktop?174:compact?156:124}]}><ComicBackdrop variant="product"/><ProductArt type={p.id} size={desktop?150:compact?132:108} motion/><View style={s.artTag}><Text style={s.artTagText}>{categoryLabel(p.category)}{p.details?.sampleData?' · DEMO':''}</Text></View></View>
+      <View style={[s.art,{height:desktop?174:compact?156:124}]}><ComicBackdrop variant="product"/><ProductArt type={p.id} size={desktop?150:compact?132:108} motion/><View style={s.artTag}><Text style={s.artTagText}>{categoryLabel(p.category)}{p.details?.sampleData||p.demoListing?' · DEMO':''}</Text></View>{p.model3d&&Platform.OS==='web'&&<View style={s.modelBadge}><Text style={s.artTagText}>3D · 360°</Text></View>}</View>
       <View style={s.productCopy}><Text style={[s.productName,!desktop&&{fontSize:15,lineHeight:20}]} numberOfLines={2}>{p.name}</Text><Text style={[s.productDetail,!desktop&&{fontSize:12,lineHeight:17}]} numberOfLines={2}>{p.detail}</Text></View>
      </Pressable>
      <View style={s.priceRow}><Text style={[s.price,!desktop&&{fontSize:16}]}>{money(p.price)}</Text>{(cart[p.id]??0)>0&&<Text style={s.inCart}>{cart[p.id]} trong giỏ</Text>}</View>
@@ -153,6 +155,7 @@ export default function PerformanceStore({catalog,filters,onFilters,cart,onAdd,m
 }
 
 const s=StyleSheet.create({
+ modelBadge:{position:'absolute',right:7,bottom:7,zIndex:2,backgroundColor:'#33212D',borderWidth:1,borderColor:'#A44A60',borderRadius:8,paddingHorizontal:7,paddingVertical:4},
  sampleNote:{borderColor:'#A44257',backgroundColor:'#331B27'},sampleTitle:{color:'#FF9DB2',fontSize:13,lineHeight:19,fontWeight:'900',letterSpacing:.4},sampleCaption:{color:'#FF9DB2',fontSize:12,lineHeight:18,fontWeight:'700'},detailField:{gap:4,borderTopWidth:1,borderTopColor:'#38323E',paddingTop:8},
  gearIntro:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:10,padding:10,borderWidth:1,borderColor:'#613749',backgroundColor:'#201720',borderRadius:12},
  gearKicker:{color:C.redLight,fontSize:11,lineHeight:16,fontWeight:'900',letterSpacing:.85},gearCaption:{color:C.muted,fontSize:13,lineHeight:19,fontWeight:'600'},

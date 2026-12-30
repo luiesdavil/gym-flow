@@ -4,6 +4,7 @@
   "main": "index.ts",
   "dependencies": {
     "@expo/metro-runtime": "~58.0.19",
+    "@google/model-viewer": "^4.4.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~58.1.5",
     "expo-splash-screen": "~58.0.16",
@@ -24,9 +25,9 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "build": "expo export -p web",
+    "build": "expo export -p web && node scripts/prepare-showcase.mjs",
     "typecheck": "tsc --noEmit",
-    "build:sites": "expo export -p web && node scripts/build-sites-worker.mjs",
+    "build:sites": "expo export -p web && node scripts/prepare-showcase.mjs && node scripts/build-sites-worker.mjs",
     "dev": "node scripts/preview-sites.mjs",
     "test:planner": "node scripts/test-planner.mjs",
     "test:journal": "node scripts/test-journal.mjs",
@@ -36,7 +37,9 @@
     "test:log": "node scripts/test-log.mjs",
     "test:catalog": "node scripts/test-catalog.mjs",
     "test:hosting": "node scripts/test-hosting.mjs",
-    "build:firebase": "expo export -p web && node scripts/prepare-web.mjs"
+    "build:firebase": "expo export -p web && node scripts/prepare-showcase.mjs && node scripts/prepare-web.mjs",
+    "preweb": "node scripts/prepare-showcase.mjs public",
+    "test:showcase": "node scripts/test-showcase.mjs"
   },
   "private": true
 }

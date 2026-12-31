@@ -56,7 +56,7 @@ export default function AuthScreen({onSignedIn,onGuest,initialMode='login',allow
    <Text style={s.landingMotto}>NEVER GIVE UP.</Text>
   </Animated.View>
   <Pressable accessibilityRole="button" accessibilityLabel="Mở đăng nhập / đăng ký" accessibilityHint="Hiển thị menu tài khoản" disabled={!landingActive} onPress={()=>changeScene(true)} {...glass('control')} style={({pressed})=>[s.accountButton,wide&&{top:24,right:32},pressed&&{opacity:.75}]}><NavGlyph type="profile" color={C.white} size={24}/></Pressable>
-  {returnToApp&&<Pressable accessibilityRole="button" accessibilityLabel="Về GymFlow với tư cách khách" disabled={!landingActive} onPress={onGuest} {...glass('control')} style={({pressed})=>[s.returnButton,wide&&{bottom:24},pressed&&{opacity:.72}]}><Text style={s.returnText}>← Về GymFlow</Text></Pressable>}
+  {returnToApp&&<Pressable accessibilityRole="button" accessibilityLabel="Quay lại trang chính" accessibilityHint="Tiếp tục sử dụng GymFlow với tư cách khách" disabled={!landingActive} onPress={onGuest} {...glass('control')} style={({pressed})=>[s.returnButton,wide&&{bottom:24},pressed&&{opacity:.72}]}><Text accessible={false} style={s.returnIcon}>←</Text></Pressable>}
  </Animated.View>}
  {phase!=='closed'&&<Animated.View pointerEvents={formActive?'auto':'none'} accessibilityElementsHidden={!formActive} importantForAccessibility={formActive?'auto':'no-hide-descendants'} aria-hidden={!formActive} {...motionData('form')} style={[s.sceneLayer,{opacity:web?1:mix}]}>
  <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
@@ -86,7 +86,7 @@ const s=StyleSheet.create({
  landingEmblem:{alignItems:'center',justifyContent:'center'},
  landingName:{fontWeight:'900',letterSpacing:-1.6,color:C.white,textAlign:'center',textShadowColor:'#000',textShadowOffset:{width:0,height:3},textShadowRadius:13},
  landingMotto:{color:C.white,fontSize:15,fontWeight:'800',letterSpacing:3,textAlign:'center',textShadowColor:'#000',textShadowOffset:{width:0,height:2},textShadowRadius:9},
- returnButton:{position:'absolute',bottom:14,alignSelf:'center',minHeight:44,paddingHorizontal:16,paddingVertical:10,borderRadius:13,borderWidth:1,borderColor:'#7D344A',backgroundColor:'rgba(12,13,18,.84)',justifyContent:'center',alignItems:'center',zIndex:5},returnText:{color:C.white,fontSize:14,fontWeight:'800'},
+ returnButton:{position:'absolute',bottom:14,alignSelf:'center',width:48,height:48,borderRadius:14,borderWidth:1,borderColor:'#7D344A',backgroundColor:'rgba(12,13,18,.84)',justifyContent:'center',alignItems:'center',zIndex:5},returnIcon:{color:C.white,fontSize:26,lineHeight:30,fontWeight:'700'},
  accountButton:{position:'absolute',top:14,right:16,width:50,height:50,borderRadius:16,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(12,13,18,.78)',borderColor:'#9A3349',borderWidth:1,zIndex:5},
  layout:{flex:1,minHeight:0,width:'100%',maxWidth:1340,alignSelf:'center'},
  desktopLayout:{flexDirection:'row',alignItems:'center',gap:28},mobileLayout:{alignItems:'stretch'},

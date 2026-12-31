@@ -12,6 +12,7 @@ import CartPanel from './CartPanel';
 import AuthForm from './AuthForm';
 import AuthScreen from './AuthScreen';
 import LogoutDialog from './LogoutDialog';
+import HeroEntry from './HeroEntry';
 import SpiderBase,{SpiderBaseEntry} from './SpiderBase';
 import SpiderSense from './SpiderSense';
 import AgeGate from './AgeGate';
@@ -64,7 +65,7 @@ function GymFlow(){
  const followToday=()=>{setToday(key(new Date()));setPinnedDay(null)};
  const [plans,setPlans]=useState<Plans>({});const [journal,setJournal]=useState<Journal>({});const [cloudBase,setCloudBase]=useState<CloudBase|null>(null);const [cart,setCart]=useState<Cart>({});const [loadedKey,setLoadedKey]=useState<string|null>(null);const [loadError,setLoadError]=useState(false);const [retryLoad,setRetryLoad]=useState(0);const [saveError,setSaveError]=useState(false);const [retrySave,setRetrySave]=useState(0);const lastQueued=useRef<{key:string;raw:string}|null>(null);const saveQueue=useRef(Promise.resolve());
  const [hostUser,setHostUser]=useState<User|null>(null);const [hostReady,setHostReady]=useState(!usesSitesIdentity);const [authError,setAuthError]=useState(false);
- const [firebaseUser,setFirebaseUser]=useState<User|null>(null);const [firebaseReady,setFirebaseReady]=useState(!firebaseEnabled);const [firebaseError,setFirebaseError]=useState(false);const [authRetry,setAuthRetry]=useState(0);const [authMode,setAuthMode]=useState<'login'|'register'|null>(null);const authFlow=useRef<{guest:Snapshot|null}|null>(null);const guestTransfer=useRef<{uid:string;snapshot:Snapshot;registered:boolean;importTraining:boolean;name?:string}|null>(null);const [authNotice,setAuthNotice]=useState('');const [authBusy,setAuthBusy]=useState(false);const [logoutOpen,setLogoutOpen]=useState(false),[logoutError,setLogoutError]=useState('');const logoutInFlight=useRef(false);const logoutTarget=useRef<string|null>(null);const [registeredName,setRegisteredName]=useState<{id:string;name:string}|null>(null);
+ const [firebaseUser,setFirebaseUser]=useState<User|null>(null);const [firebaseReady,setFirebaseReady]=useState(!firebaseEnabled);const [firebaseError,setFirebaseError]=useState(false);const [authRetry,setAuthRetry]=useState(0);const [authMode,setAuthMode]=useState<'login'|'register'|null>(null);const authFlow=useRef<{guest:Snapshot|null}|null>(null);const guestTransfer=useRef<{uid:string;snapshot:Snapshot;registered:boolean;importTraining:boolean;name?:string}|null>(null);const [authNotice,setAuthNotice]=useState('');const [authBusy,setAuthBusy]=useState(false);const [logoutOpen,setLogoutOpen]=useState(false),[logoutError,setLogoutError]=useState('');const logoutInFlight=useRef(false);const logoutTarget=useRef<string|null>(null);const [heroEntry,setHeroEntry]=useState<{uid:string;name:string}|null>(null);const entryFocusPending=useRef(false);const [registeredName,setRegisteredName]=useState<{id:string;name:string}|null>(null);
  const user=firebaseEnabled?firebaseUser:hostUser;
  const authReady=hostReady&&firebaseReady;
  const [startupElapsed,setStartupElapsed]=useState(false);
@@ -83,7 +84,7 @@ function GymFlow(){
  const currentGuest=():Snapshot|null=>!user&&accountKey==='gymflow.device'&&loadedKey===accountKey?{plans,cart,profile,routines:savedRoutines,journal,cloudBase:null}:null;
  const openAuth=(mode:'login'|'register')=>{if(!firebaseEnabled||firebaseUser||firebaseError)return;authFlow.current={guest:currentGuest()};setAuthMode(mode);setCartOpen(false);setPlannerOpen(false);};
  const closeAuth=()=>{authFlow.current=null;setAuthMode(null);try{const u=requireAuth().currentUser;if(u)setFirebaseUser(publicUser(u))}catch{}};
- const signedIn=(verifiedUser:FirebaseUser,registered:boolean,importGuest=false)=>{const next=publicUser(verifiedUser),source=authFlow.current?.guest;authFlow.current=null;if(source)guestTransfer.current={uid:next.id,snapshot:source,registered,importTraining:registered&&importGuest,name:verifiedUser.displayName||next.name};setFirebaseUser(next);if(registered&&verifiedUser.displayName)setRegisteredName({id:next.id,name:next.name});setAuthMode(null);setScreen('dashboard');setAuthNotice('');setCartOpen(false);setPlannerOpen(false);};
+ const signedIn=(verifiedUser:FirebaseUser,registered:boolean,importGuest=false)=>{const next=publicUser(verifiedUser),source=authFlow.current?.guest;authFlow.current=null;if(source)guestTransfer.current={uid:next.id,snapshot:source,registered,importTraining:registered&&importGuest,name:verifiedUser.displayName||next.name};setFirebaseUser(next);setHeroEntry(registered?null:{uid:next.id,name:verifiedUser.displayName?.trim()||'HERO'});if(registered&&verifiedUser.displayName)setRegisteredName({id:next.id,name:next.name});setAuthMode(null);setScreen('dashboard');setAuthNotice('');setCartOpen(false);setPlannerOpen(false);};
  const requestLogout=()=>{if(!firebaseUser||authBusy||logoutInFlight.current)return;logoutTarget.current=firebaseUser.id;setLogoutError('');setLogoutOpen(true)};
  const cancelLogout=()=>{if(logoutInFlight.current)return;logoutTarget.current=null;setLogoutOpen(false);setLogoutError('')};
  const endSession=async()=>{
@@ -95,11 +96,12 @@ function GymFlow(){
    if(requireAuth().currentUser?.uid!==logoutTarget.current)throw Error('Tài khoản đã thay đổi.');
    await firebaseLogout();
    authFlow.current={guest:null};guestTransfer.current=null;setRegisteredName(null);
-   setFirebaseUser(null);setAuthMode('login');setScreen('dashboard');setCartOpen(false);setPlannerOpen(false);setAuthNotice('');logoutTarget.current=null;setLogoutOpen(false);
+   entryFocusPending.current=false;setHeroEntry(null);setFirebaseUser(null);setAuthMode('login');setScreen('dashboard');setCartOpen(false);setPlannerOpen(false);setAuthNotice('');logoutTarget.current=null;setLogoutOpen(false);
   }catch(e){setLogoutError(authErrorMessage(e))}
   finally{logoutInFlight.current=false;setAuthBusy(false)}
  };
  useEffect(()=>{if(!logoutInFlight.current&&logoutTarget.current!==null&&logoutTarget.current!==firebaseUser?.id){logoutTarget.current=null;setLogoutOpen(false);setLogoutError('')}},[firebaseUser?.id]);
+ useEffect(()=>{if(heroEntry&&firebaseUser?.id!==heroEntry.uid){entryFocusPending.current=false;setHeroEntry(null)}},[heroEntry,firebaseUser?.id]);
  const verify=async()=>{if(authBusy)return;setAuthBusy(true);try{await verifyEmail();setAuthNotice('Đã gửi email xác minh. Kiểm tra hộp thư của bạn.')}catch(e){setAuthNotice(authErrorMessage(e))}finally{setAuthBusy(false)}};
  const checkVerification=async()=>{if(authBusy)return;setAuthBusy(true);try{const refreshed=await reloadFirebaseUser();if(refreshed){setFirebaseUser(publicUser(refreshed));setAuthNotice(refreshed.emailVerified?'Email đã được xác minh.':'Email chưa được xác minh.')}}catch(e){setAuthNotice(authErrorMessage(e))}finally{setAuthBusy(false)}};
  useEffect(()=>{let timer:ReturnType<typeof setTimeout>;const refresh=()=>{const now=new Date();setToday(key(now));clearTimeout(timer);timer=setTimeout(refresh,nextDayCheckDelay(now))};refresh();const subscription=AppState.addEventListener('change',state=>{if(state==='active')refresh()});if(Platform.OS==='web'){document.addEventListener('visibilitychange',refresh);window.addEventListener('focus',refresh)}return()=>{clearTimeout(timer);subscription.remove();if(Platform.OS==='web'){document.removeEventListener('visibilitychange',refresh);window.removeEventListener('focus',refresh)}}},[]);
@@ -119,6 +121,7 @@ function GymFlow(){
   setPlans(data.plans);setJournal(data.journal);setSavedRoutines(data.routines);
   setDraft(prev=>{const next={...data.profile};for(const k of ['name','goal','level','weekly'] as const)if(prev[k]!==profile[k])next[k]=prev[k];return next});setProfile(data.profile);setCloudBase(base);
  }});
+ useEffect(()=>{if(Platform.OS!=='web'||!entryFocusPending.current||heroEntry||showAuth||!authReady||!accountKey||loadedKey!==accountKey||loadError)return;entryFocusPending.current=false;const frame=requestAnimationFrame(()=>{const heading=document.querySelector<HTMLElement>('h1,[role="heading"]');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}});return()=>cancelAnimationFrame(frame)},[heroEntry,showAuth,authReady,accountKey,loadedKey,loadError]);
  const syncLabel=sync.state==='synced'?'Đã đồng bộ':sync.state==='syncing'?'Đang đồng bộ…':sync.state==='conflict'?'Cần chọn bản dữ liệu':sync.state==='error'?'Chưa đồng bộ':sync.state==='pending'?'Đang chờ đồng bộ':'Chỉ lưu trên thiết bị';
  const name=profile.name.trim()||user?.name||'Gymer';
  const current=date(selected), week=mon(current), monthStart=new Date(current.getFullYear(),current.getMonth(),1,12), monthEnd=new Date(current.getFullYear(),current.getMonth()+1,0,12);
@@ -166,6 +169,7 @@ function GymFlow(){
  {undo&&<View style={s.undoRow}><Text accessibilityLiveRegion="polite" style={[s.muted,{flex:1}]}>Đã xóa bài tập ngày {fmt(date(undo.day))}.</Text><Button secondary label="Hoàn tác" action={restore}/></View>}<Text style={s.fieldLabel}>Thêm bài tập</Text><View style={s.row}><TextInput accessibilityLabel="Bài tập mới" style={s.input} placeholder="Ví dụ: Bench Press 3 × 10" placeholderTextColor={C.dim} value={entry} onChangeText={setEntry} onSubmitEditing={add} maxLength={120}/><Button label="+ Bài" action={add} disabled={!entry.trim()}/></View></View>:null;
  const stat=(label:string,value:string,description:string,accent=false)=>{const [a,b]=value.split('/').map(Number);const percent=value.endsWith('%')?Number.parseFloat(value):b?Math.min(100,100*a/b):0;return <View {...glass("panel")} style={[s.stat,accent&&{borderColor:'#653040'}]}><View style={s.rowBetween}><Text style={s.statLabel}>{label}</Text><View style={[s.statSignal,accent&&{backgroundColor:C.red}]}/></View><Text style={s.statNumber}>{value}</Text>{description?<Text style={s.meta}>{description}</Text>:null}<View style={s.statTrack}><MotionFill style={s.statTrackLine} ratio={percent/100}/></View></View>};
  if(!startupElapsed||(logoutInFlight.current&&!firebaseUser))return <StartupSplash/>;
+ if(authReady&&heroEntry&&firebaseUser?.id===heroEntry.uid)return <HeroEntry key={heroEntry.uid} name={heroEntry.name} onEnter={()=>{entryFocusPending.current=true;setHeroEntry(null)}}/>;
  if(authReady&&showAuth)return <AuthScreen onSignedIn={signedIn} onGuest={closeAuth} initialMode={authMode??'login'} allowGuestImport={!!authFlow.current?.guest&&guestHasTraining(authFlow.current.guest,emptyProfile)}/>;
  if(loadError)return <View style={[s.root,s.center]}><Text style={s.h2}>Chưa đọc được dữ liệu</Text><Text style={[s.muted,{textAlign:'center',maxWidth:360}]}>Lịch tập vẫn được giữ nguyên. Thử tải lại, không xóa dữ liệu.</Text><Button label="Thử lại" action={()=>setRetryLoad(v=>v+1)}/></View>;
  if(loadedKey!==accountKey||!accountKey||!authReady)return <StartupSplash/>;

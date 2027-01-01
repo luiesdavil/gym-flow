@@ -1,0 +1,17 @@
+GymFlow | Miles Rooftop Motion Capture (cinematic entry)
+ 
+Character: "Spider-Man: Across the Spider-Verse (Miles)" by Capi (URMOMMYalt), CC BY 4.0.
+https://sketchfab.com/3d-models/spider-man-across-the-spider-verse-miles-0b0df465081e4bec99bb71c187ac001a
+Swing animation: "Spiderman Swinging Animation" by Anime Ujayer, CC BY 4.0.
+https://sketchfab.com/3d-models/spiderman-swinging-animation-b409d674166640f4a1ff31cccf73a149
+ 
+The data used in this project was obtained from mocap.cs.cmu.edu.
+The database was created with funding from NSF EIA-0196217.
+CMU Graphics Lab Motion Capture Database: subject 91, trial 53, "180 degree jump", captured at 120 Hz.
+https://mocap.cs.cmu.edu/search.php?subjectnumber=91
+BVH conversion by Bruce Hahne, mirrored at
+https://github.com/una-dinosauria/cmu-mocap/tree/master/data/091
+Trial 53 crop approximately source frames 270 to 374, resampled to 60 FPS.
+Retargeted to Miles; foot contact corrected, aerial root trajectory adjusted for web catch, and blended into existing swing. Raw motion data is not redistributed.
+ 
+CC BY 4.0 terms: https://creativecommons.org/licenses/by/4.0/

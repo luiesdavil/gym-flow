@@ -251,3 +251,8 @@ Dùng Firebase CLI (`npm install -g firebase-tools`) và tài khoản Google có
 ### V30.12 — Spider Hero Entry
 - An interactive successful member login opens the rooftop intro. The existing logo zooms across the screen, the original GymFlow-themed hero overlooks the rainy city, and the account display name appears. The user presses the central ENTRY logo to trigger the swing and enter the dashboard. Registration, guest access, restored sessions and failed logins do not trigger the sequence.
 - Original rooftop and two hero poses are generated art, optimized as three WebP assets (under 235 KB total); CSS transforms and opacity handle transitions without a video or 3D engine. Reduced-motion users see an interactive static entry instead. The intro never changes authentication or storage, and the dashboard retains its existing readiness checks.
+
+### V30.13 — Miles Cinematic Motion Capture
+- Interactive member login opens the full-body rainy rooftop with WELCOME BACK and the existing Spider ENTRY logo.
+- ENTRY plays the approved silent 720p60, 2.75-second cinematic. Human motion capture (CMU 91/53) is retargeted and blended into the user-supplied swing; video loads only after successful login. No runtime 3D renderer or added dependencies.
+- Responsive framing, keyboard access, reduced-motion static path, and media-error/timeout bypass preserve dashboard access. Credits: `public/hero-entry/CREDITS.txt`.
